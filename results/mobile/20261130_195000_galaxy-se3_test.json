@@ -1,0 +1,1287 @@
+{
+  "timestamp": "2026-11-30T19:50:00",
+  "device": {
+    "name": "galaxy-se3",
+    "platform": "Linux-6.17.0-PRoot-Distro-aarch64-with-glibc2.43",
+    "machine": "aarch64",
+    "cpu_count": 8,
+    "cpu_max_mhz": [
+      1824,
+      1824,
+      1824,
+      1824,
+      2515,
+      2515,
+      2515,
+      2803
+    ],
+    "python": "3.14.4",
+    "versions": {
+      "onnxruntime": "1.31.1",
+      "tokenizers": "0.23.3",
+      "numpy": "2.5.4"
+    },
+    "battery": {
+      "capacity_percent": null,
+      "status": null
+    },
+    "temperature_c": {
+      "max_zone": null,
+      "battery": null
+    },
+    "android_model": "SM-S711N",
+    "android_soc": "s5e9925",
+    "android_version": "16"
+  },
+  "settings": {
+    "command": "run",
+    "models": [
+      "qat-int8=onnx-qat-int8",
+      "pruned-qat-int8=onnx-pruned-qat-int8",
+      "pruned-int8=onnx-pruned-int8",
+      "onnx=../sarcasm-x/onnx"
+    ],
+    "threads": [
+      4
+    ],
+    "cooldown": 30,
+    "reference": null,
+    "device_name": "galaxy-se3",
+    "output_dir": "/root/sarcasm/results/mobile",
+    "split": "test",
+    "max_length": 256,
+    "latency_samples": 32,
+    "warmup": 10,
+    "runs": 100,
+    "no_eval": false,
+    "eval_limit": null,
+    "sustained_seconds": 120.0,
+    "sustained_window": 10
+  },
+  "results": [
+    {
+      "model": "qat-int8",
+      "model_dir": "onnx-qat-int8",
+      "threads": 4,
+      "file_size_mb": 106.67530250549316,
+      "load_seconds": 0.5455114459618926,
+      "first_inference_ms": 41.685780975967646,
+      "latency_ms": {
+        "inference": {
+          "mean": 51.579561297548935,
+          "median": 49.24796905834228,
+          "p90": 66.28496473422274,
+          "p99": 71.66609303560108,
+          "min": 35.07421794347465,
+          "max": 72.07199197728187,
+          "std": 9.987186943872256
+        },
+        "tokenizer": {
+          "mean": 0.46850076992996037,
+          "median": 0.44431647984310985,
+          "p90": 0.5794765544123948,
+          "p99": 0.6561752699781224,
+          "min": 0.34046906512230635,
+          "max": 0.9272650349885225,
+          "std": 0.08912828287170105
+        },
+        "end_to_end": {
+          "mean": 52.048062067478895,
+          "median": 49.7075580060482,
+          "p90": 66.81718294275925,
+          "p99": 72.2588347515557,
+          "min": 35.421523032709956,
+          "max": 72.66164000611752,
+          "std": 10.066631160785573
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "sustained": {
+        "seconds": 120.0,
+        "window_seconds": 10.0,
+        "total_runs": 1825,
+        "first_window_median_ms": 51.52644496411085,
+        "last_window_median_ms": 69.31066396646202,
+        "slowdown_ratio": 1.34514740954355,
+        "timeline": [
+          {
+            "t_seconds": 10.0,
+            "runs": 164,
+            "median_ms": 51.52644496411085,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1536,
+              1152,
+              1152,
+              1152,
+              2400,
+              2400,
+              2400,
+              1248
+            ]
+          },
+          {
+            "t_seconds": 20.1,
+            "runs": 161,
+            "median_ms": 55.809453944675624,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1920,
+              1920,
+              1920,
+              1920
+            ]
+          },
+          {
+            "t_seconds": 30.1,
+            "runs": 160,
+            "median_ms": 58.224336011335254,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1920,
+              1920,
+              1920,
+              1920
+            ]
+          },
+          {
+            "t_seconds": 40.2,
+            "runs": 167,
+            "median_ms": 56.685429997742176,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              672,
+              672,
+              672,
+              672,
+              1920,
+              1920,
+              1920,
+              1920
+            ]
+          },
+          {
+            "t_seconds": 50.2,
+            "runs": 169,
+            "median_ms": 56.01902399212122,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1920,
+              1920,
+              1920,
+              1920
+            ]
+          },
+          {
+            "t_seconds": 60.3,
+            "runs": 165,
+            "median_ms": 56.779648060910404,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1920,
+              1920,
+              1920,
+              1920
+            ]
+          },
+          {
+            "t_seconds": 70.3,
+            "runs": 148,
+            "median_ms": 65.89835893828422,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1056,
+              1056,
+              1056,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 80.3,
+            "runs": 140,
+            "median_ms": 68.4540625079535,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              960,
+              960,
+              960,
+              960,
+              2112,
+              2112,
+              2112,
+              2208
+            ]
+          },
+          {
+            "t_seconds": 90.4,
+            "runs": 145,
+            "median_ms": 68.26148403342813,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 100.4,
+            "runs": 134,
+            "median_ms": 69.68029303243384,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1344,
+              1344,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 110.4,
+            "runs": 141,
+            "median_ms": 68.09996091760695,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 120.0,
+            "runs": 131,
+            "median_ms": 69.31066396646202,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1056,
+              1056,
+              1056,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          }
+        ]
+      },
+      "eval": {
+        "split": "test",
+        "samples": 1037,
+        "accuracy": 0.7473481195756991,
+        "f1_sarcasm": 0.7880258899676376,
+        "balanced_accuracy": 0.7355441601863331,
+        "macro_f1": 0.7376883626449167,
+        "weighted_f1": 0.7426881363327087,
+        "precision_s": 0.7312312312312312,
+        "recall_s": 0.8543859649122807,
+        "precision_n": 0.7762803234501348,
+        "recall_n": 0.6167023554603854,
+        "predicted_sarcasm_ratio": 0.6422372227579557,
+        "seconds": 70.88759152404964,
+        "samples_per_second": 14.62879437296417
+      },
+      "memory_mb": {
+        "before_load": 30.05078125,
+        "after_load": 203.34375,
+        "model_load_increase": 173.29296875,
+        "peak": 215.81640625
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    },
+    {
+      "model": "pruned-qat-int8",
+      "model_dir": "onnx-pruned-qat-int8",
+      "threads": 4,
+      "file_size_mb": 106.67530250549316,
+      "load_seconds": 0.6589192179962993,
+      "first_inference_ms": 37.99046901986003,
+      "latency_ms": {
+        "inference": {
+          "mean": 50.77656518202275,
+          "median": 47.54898452665657,
+          "p90": 64.85378068173306,
+          "p99": 74.11097126081593,
+          "min": 34.41582107916474,
+          "max": 86.56667999457568,
+          "std": 10.894133165270482
+        },
+        "tokenizer": {
+          "mean": 0.4918035038281232,
+          "median": 0.4573049955070019,
+          "p90": 0.5918863811530174,
+          "p99": 1.0029502015095235,
+          "min": 0.34722709096968174,
+          "max": 1.5928129432722926,
+          "std": 0.1430502444980004
+        },
+        "end_to_end": {
+          "mean": 51.268368685850874,
+          "median": 47.987499565351754,
+          "p90": 65.37199944723399,
+          "p99": 74.72407761961229,
+          "min": 34.7749610664323,
+          "max": 87.18953107018024,
+          "std": 10.974756181279878
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "sustained": {
+        "seconds": 120.0,
+        "window_seconds": 10.0,
+        "total_runs": 1820,
+        "first_window_median_ms": 48.004472453612834,
+        "last_window_median_ms": 70.4375000204891,
+        "slowdown_ratio": 1.467311198733691,
+        "timeline": [
+          {
+            "t_seconds": 10.0,
+            "runs": 196,
+            "median_ms": 48.004472453612834,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              672,
+              672,
+              672,
+              672,
+              2016,
+              2016,
+              2016,
+              2016
+            ]
+          },
+          {
+            "t_seconds": 20.0,
+            "runs": 190,
+            "median_ms": 49.58470701240003,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              2016,
+              2016,
+              2016,
+              2016
+            ]
+          },
+          {
+            "t_seconds": 30.0,
+            "runs": 168,
+            "median_ms": 56.75861350027844,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1056,
+              1056,
+              1056,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 40.0,
+            "runs": 135,
+            "median_ms": 69.66390600427985,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 50.1,
+            "runs": 148,
+            "median_ms": 66.44193403190002,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 60.2,
+            "runs": 135,
+            "median_ms": 70.44437504373491,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 70.2,
+            "runs": 144,
+            "median_ms": 67.82548857154325,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 80.3,
+            "runs": 142,
+            "median_ms": 69.00128902634606,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 90.3,
+            "runs": 139,
+            "median_ms": 68.68554698303342,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 100.4,
+            "runs": 147,
+            "median_ms": 64.53101604711264,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 110.4,
+            "runs": 148,
+            "median_ms": 67.33873044140637,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 120.0,
+            "runs": 128,
+            "median_ms": 70.4375000204891,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1056,
+              1056,
+              1056,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          }
+        ]
+      },
+      "eval": {
+        "split": "test",
+        "samples": 1037,
+        "accuracy": 0.759884281581485,
+        "f1_sarcasm": 0.8065268065268065,
+        "balanced_accuracy": 0.7432717232052294,
+        "macro_f1": 0.7450677234667069,
+        "weighted_f1": 0.7511721454099956,
+        "precision_s": 0.7238493723849372,
+        "recall_s": 0.9105263157894737,
+        "precision_n": 0.840625,
+        "recall_n": 0.576017130620985,
+        "predicted_sarcasm_ratio": 0.6914175506268081,
+        "seconds": 71.79901726602111,
+        "samples_per_second": 14.44309462005353
+      },
+      "memory_mb": {
+        "before_load": 30.04296875,
+        "after_load": 196.39453125,
+        "model_load_increase": 166.3515625,
+        "peak": 208.6875
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    },
+    {
+      "model": "pruned-int8",
+      "model_dir": "onnx-pruned-int8",
+      "threads": 4,
+      "file_size_mb": 106.27577590942383,
+      "load_seconds": 0.6067668750183657,
+      "first_inference_ms": 36.359413992613554,
+      "latency_ms": {
+        "inference": {
+          "mean": 50.23748131818138,
+          "median": 48.08964842231944,
+          "p90": 64.27693032892428,
+          "p99": 73.63840710255317,
+          "min": 33.596640918403864,
+          "max": 73.94472707528621,
+          "std": 10.94981066988557
+        },
+        "tokenizer": {
+          "mean": 0.48408317961730063,
+          "median": 0.45914045767858624,
+          "p90": 0.6135192350484431,
+          "p99": 0.7330190890934318,
+          "min": 0.3017190610989928,
+          "max": 0.7342180470004678,
+          "std": 0.09212111816530227
+        },
+        "end_to_end": {
+          "mean": 50.72156449779868,
+          "median": 48.54310548398644,
+          "p90": 64.80941848130904,
+          "p99": 74.25186301697977,
+          "min": 33.89835997950286,
+          "max": 74.56777396146208,
+          "std": 11.024227334821525
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "sustained": {
+        "seconds": 120.0,
+        "window_seconds": 10.0,
+        "total_runs": 1776,
+        "first_window_median_ms": 49.00234402157366,
+        "last_window_median_ms": 68.9442380098626,
+        "slowdown_ratio": 1.406957960613259,
+        "timeline": [
+          {
+            "t_seconds": 10.0,
+            "runs": 191,
+            "median_ms": 49.00234402157366,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              2016,
+              2016,
+              2016,
+              2016
+            ]
+          },
+          {
+            "t_seconds": 20.0,
+            "runs": 178,
+            "median_ms": 54.11339848069474,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 30.1,
+            "runs": 143,
+            "median_ms": 66.33796892128885,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 40.1,
+            "runs": 138,
+            "median_ms": 68.1415235158056,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 50.1,
+            "runs": 142,
+            "median_ms": 67.5998245133087,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 60.2,
+            "runs": 139,
+            "median_ms": 67.99000001046807,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1056,
+              1056,
+              1056,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 70.2,
+            "runs": 147,
+            "median_ms": 65.54164097178727,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 80.3,
+            "runs": 138,
+            "median_ms": 68.30646499292925,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1056,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 90.3,
+            "runs": 140,
+            "median_ms": 67.25562503561378,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 100.3,
+            "runs": 137,
+            "median_ms": 67.97390594147146,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 110.3,
+            "runs": 153,
+            "median_ms": 63.649532035924494,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 120.0,
+            "runs": 130,
+            "median_ms": 68.9442380098626,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1632,
+              1632,
+              1632,
+              1632
+            ]
+          }
+        ]
+      },
+      "eval": {
+        "split": "test",
+        "samples": 1037,
+        "accuracy": 0.7627772420443587,
+        "f1_sarcasm": 0.8150375939849624,
+        "balanced_accuracy": 0.7420338855704571,
+        "macro_f1": 0.7421962163473199,
+        "weighted_f1": 0.7494311844251186,
+        "precision_s": 0.7131578947368421,
+        "recall_s": 0.9508771929824561,
+        "precision_n": 0.8989169675090253,
+        "recall_n": 0.5331905781584583,
+        "predicted_sarcasm_ratio": 0.7328833172613307,
+        "seconds": 84.0061646879185,
+        "samples_per_second": 12.344332155294051
+      },
+      "memory_mb": {
+        "before_load": 29.8671875,
+        "after_load": 194.6328125,
+        "model_load_increase": 164.765625,
+        "peak": 205.6328125
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    },
+    {
+      "model": "onnx",
+      "model_dir": "../sarcasm-x/onnx",
+      "threads": 4,
+      "file_size_mb": 422.1971616744995,
+      "load_seconds": 1.700553475995548,
+      "first_inference_ms": 117.27636703290045,
+      "latency_ms": {
+        "inference": {
+          "mean": 177.88376992801204,
+          "median": 168.83084003347903,
+          "p90": 241.73310960177335,
+          "p99": 266.7593662149739,
+          "min": 107.86679701413959,
+          "max": 277.05300808884203,
+          "std": 43.625424795628696
+        },
+        "tokenizer": {
+          "mean": 0.5118277668952942,
+          "median": 0.47794898273423314,
+          "p90": 0.641102227382362,
+          "p99": 0.9014179790392522,
+          "min": 0.35757792647928,
+          "max": 0.9799210820347071,
+          "std": 0.11795613408873219
+        },
+        "end_to_end": {
+          "mean": 178.39559769490734,
+          "median": 169.3089255131781,
+          "p90": 242.3192074755207,
+          "p99": 267.3756760510151,
+          "min": 108.23421902023256,
+          "max": 277.95363310724497,
+          "std": 43.71100719243333
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "sustained": {
+        "seconds": 120.0,
+        "window_seconds": 10.0,
+        "total_runs": 546,
+        "first_window_median_ms": 177.0613084663637,
+        "last_window_median_ms": 220.2448439784348,
+        "slowdown_ratio": 1.2438902992760537,
+        "timeline": [
+          {
+            "t_seconds": 10.1,
+            "runs": 54,
+            "median_ms": 177.0613084663637,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              2016
+            ]
+          },
+          {
+            "t_seconds": 20.1,
+            "runs": 56,
+            "median_ms": 172.6299220463261,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1056,
+              1056,
+              1056,
+              1056,
+              1920,
+              1920,
+              1920,
+              2016
+            ]
+          },
+          {
+            "t_seconds": 30.2,
+            "runs": 55,
+            "median_ms": 170.73160095606,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1728,
+              1728,
+              1728,
+              1824
+            ]
+          },
+          {
+            "t_seconds": 40.3,
+            "runs": 46,
+            "median_ms": 204.7623834805563,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1632,
+              1632,
+              1632,
+              1632
+            ]
+          },
+          {
+            "t_seconds": 50.6,
+            "runs": 43,
+            "median_ms": 225.61671794392169,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1632,
+              1632,
+              1632,
+              1632
+            ]
+          },
+          {
+            "t_seconds": 60.6,
+            "runs": 43,
+            "median_ms": 225.12355505023152,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1536,
+              1536,
+              1536,
+              1536
+            ]
+          },
+          {
+            "t_seconds": 70.7,
+            "runs": 40,
+            "median_ms": 237.8943939693272,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1536,
+              1536,
+              1536,
+              1536
+            ]
+          },
+          {
+            "t_seconds": 80.7,
+            "runs": 40,
+            "median_ms": 234.4548234832473,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1536,
+              1536,
+              1536,
+              1536
+            ]
+          },
+          {
+            "t_seconds": 90.9,
+            "runs": 38,
+            "median_ms": 238.45062498003244,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1920,
+              1920,
+              1920,
+              2016
+            ]
+          },
+          {
+            "t_seconds": 101.0,
+            "runs": 48,
+            "median_ms": 202.5992574635893,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1728,
+              1728,
+              1728,
+              1728
+            ]
+          },
+          {
+            "t_seconds": 111.1,
+            "runs": 44,
+            "median_ms": 216.9778515235521,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              400,
+              400,
+              400,
+              400,
+              1632,
+              1632,
+              1632,
+              1632
+            ]
+          },
+          {
+            "t_seconds": 120.1,
+            "runs": 39,
+            "median_ms": 220.2448439784348,
+            "temperature_c": {
+              "max_zone": null,
+              "battery": null
+            },
+            "cpu_mhz": [
+              1152,
+              1152,
+              1152,
+              1152,
+              1536,
+              1536,
+              1536,
+              1536
+            ]
+          }
+        ]
+      },
+      "eval": {
+        "split": "test",
+        "samples": 1037,
+        "accuracy": 0.7512054001928641,
+        "f1_sarcasm": 0.8097345132743362,
+        "balanced_accuracy": 0.72783162402795,
+        "macro_f1": 0.7252015184756082,
+        "weighted_f1": 0.73359775614607,
+        "precision_s": 0.6984732824427481,
+        "recall_s": 0.9631578947368421,
+        "precision_n": 0.9163346613545816,
+        "recall_n": 0.4925053533190578,
+        "predicted_sarcasm_ratio": 0.7579556412729026,
+        "seconds": 670.9417296089232,
+        "samples_per_second": 1.5455887661130332
+      },
+      "memory_mb": {
+        "before_load": 29.75,
+        "after_load": 502.03125,
+        "model_load_increase": 472.28125,
+        "peak": 576.6640625
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    }
+  ]
+}
