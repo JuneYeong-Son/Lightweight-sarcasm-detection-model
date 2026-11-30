@@ -49,6 +49,10 @@ def main() -> None:
                         help="양자화 결과 폴더 (기본: onnx-pruned-int8/)")
     parser.add_argument("--per-channel", action="store_true",
                         help="출력 채널별 scale 사용 (정확도↑, 크기 약간↑)")
+    parser.add_argument("--reduce-range", action="store_true",
+                        help="가중치를 7비트 범위로 양자화한다. VNNI가 없는 x86 CPU(예: Ryzen 5000)는 "
+                             "u8×s8 곱을 더할 때 16비트에서 포화되는데, 채널별 양자화에서 특히 정확도가 "
+                             "크게 떨어진다. 이 옵션으로 PC와 ARM 모두에서 정상 동작한다")
     args = parser.parse_args()
 
     input_dir = args.input_dir.resolve()
@@ -56,6 +60,7 @@ def main() -> None:
     use_ascii_tempdir()
 
     qconfig = AutoQuantizationConfig.arm64(is_static=False, per_channel=args.per_channel)
+    qconfig.reduce_range = args.reduce_range
     quantizer = ORTQuantizer.from_pretrained(input_dir, file_name="model.onnx")
     print("동적 INT8 양자화 (arm64)...", flush=True)
     quantizer.quantize(save_dir=output_dir, quantization_config=qconfig)
