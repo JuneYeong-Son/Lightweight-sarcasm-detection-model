@@ -1,7 +1,7 @@
 # 모바일(Android) 측정 결과
 
 경량화 변형을 Android 폰에서 같은 조건으로 측정해 비교한 결과다. 기준은 **① ONNX fp32**이다.
-측정 방법은 [MOBILE_BENCHMARK.md](MOBILE_BENCHMARK.md), PC 결과는 [VARIANT_COMPARISON.md](VARIANT_COMPARISON.md)에 있다.
+폰에서 실행하는 방법은 [MOBILE_BENCHMARK.md](MOBILE_BENCHMARK.md), 지표별 측정 방법은 [MOBILE_METRICS.md](MOBILE_METRICS.md), PC 결과는 [VARIANT_COMPARISON.md](VARIANT_COMPARISON.md)에 있다.
 
 ## 측정 기기
 
