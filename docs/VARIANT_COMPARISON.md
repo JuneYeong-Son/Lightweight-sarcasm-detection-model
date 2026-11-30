@@ -11,11 +11,12 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 | ① | ONNX fp32 (기준) | 없음 | 없음 | `onnx/` | 완료 |
 | ② | Dynamic INT8 | 없음 | 동적 INT8 (학습 없음) | `onnx-int8/` | 완료 |
 | ③ | Pruning + Dynamic INT8 | 비구조적 60% + 회복학습 | 동적 INT8 (학습 없음) | `onnx-pruned-int8/` (이 브랜치) | 완료 |
-| ④ | Pruning + QAT | 있음 | QAT (재학습, 정적 INT8) | | 예정 |
-| ⑤ | QAT | 없음 | QAT (재학습, 정적 INT8) | | 예정 |
+| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` (`feature/qat-onnx` 브랜치) | 변환 완료, 측정 예정 |
+| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` (`feature/qat-onnx` 브랜치) | 변환 완료, 측정 예정 |
 
 - ③과 ④는 **같은 pruning 모델**에서 출발해야 양자화 방법만의 차이를 볼 수 있다. ③에 쓴 pruning 모델은 이 브랜치의 `pipeline/2_pruning/models/`(L1 비구조적 60%, 회복학습 5 epoch)이다.
-- ②·③(동적)과 ④·⑤(QAT)는 양자화 방식이 다르다. 동적 양자화는 활성값 범위를 추론할 때마다 계산하고, QAT는 학습으로 정한 범위를 모델에 고정한다(정적). 따라서 이 비교에는 "동적 대 정적" 차이도 함께 들어 있다.
+- **②~⑤는 모두 동적 INT8이다.** 처음에는 ④·⑤를 정적 INT8(활성값 범위를 학습으로 정해 고정)로 계획했지만, 실제 QAT 학습(`feature/qat` 브랜치 `train_qat.py`, torchao)은 활성값을 **토큰별로 추론할 때마다** 양자화하는 동적 방식이다. QAT(언제 양자화를 고려하나: 학습 중)와 정적/동적(활성값 범위를 언제 정하나: 미리/추론 때)은 서로 다른 선택이라, QAT라고 해서 정적인 것은 아니다.
+- 따라서 ②·③과 ④·⑤의 차이는 **QAT 재학습 여부와 가중치 양자화 단위**(②③ 텐서별, ④⑤ 채널별)다. "동적 대 정적" 차이는 이 비교에 들어 있지 않다. 변환 과정은 [QAT_ONNX.md](QAT_ONNX.md)에 있다.
 
 ## 요약 (PC, 스레드 4)
 
@@ -112,7 +113,7 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 
 **같은 실행 안에서 비교한다.** 같은 PC에서도 실행할 때마다 지연시간의 절대값이 20% 안팎으로 달라진다. 예를 들어 ① ONNX fp32의 평균 지연시간(스레드 4)은 `ONNX_COMPARISON.md` (`feature/prunning_x_DynInt8` 브랜치) 측정에서 78.4 ms, 11/13 측정에서 53.0 ms, 11/18 측정에서 69.3 ms였다. 그래서 ③을 추가하면서 ①·②·③을 한 번의 실행에서 다시 쟀고, 이 문서의 속도·메모리 값은 모두 11/18 측정값이다. 정확도는 실행마다 같아서 ①·②의 값이 이전 측정과 같다. ④·⑤를 추가할 때도 ①과 같은 실행에서 함께 재야 공정하다.
 
-**양자화 도구.** ②는 `onnxruntime.quantization.quantize_dynamic`(가중치 int8, per-tensor), ③은 Optimum `ORTQuantizer` + `AutoQuantizationConfig.arm64(is_static=False)`(QOperator, 활성값 u8 / 가중치 s8, per-tensor)로 만들었다. 두 방법 모두 ONNX Runtime의 같은 동적 양자화를 쓴다.
+**양자화 도구.** ②는 `onnxruntime.quantization.quantize_dynamic`(가중치 int8, per-tensor), ③은 Optimum `ORTQuantizer` + `AutoQuantizationConfig.arm64(is_static=False)`(QOperator, 활성값 u8 / 가중치 s8, per-tensor)로 만들었다. 두 방법 모두 ONNX Runtime의 같은 동적 양자화를 쓴다. ④·⑤는 QAT 학습 가중치를 ③과 같은 Optimum arm64 동적 양자화로 변환하되, 학습 설정에 맞춰 가중치를 채널별(per-channel)로 하고 `reduce_range`를 켰다. `reduce_range`가 없으면 VNNI가 없는 x86 CPU에서 INT8 포화로 정확도가 크게 떨어진다([QAT_ONNX.md](QAT_ONNX.md#--reduce-range가-필요한-이유)).
 
 ## 결과 파일과 재현 방법
 
