@@ -12,7 +12,7 @@
 - QAT 설정(`feature/qat` 브랜치 `train_qat.py`, torchao): 가중치 INT8 **채널별**(per-channel) 대칭, 활성값 INT8 **토큰별**(per-token) 비대칭.
 - 활성값을 추론할 때마다 토큰별로 양자화하므로 **동적 양자화 방식**이다. 처음 계획의 "정적 INT8"이 아니다.
 - `.pt` 파일은 가짜 양자화 계층이 빠진 일반 `RobertaForSequenceClassification` 객체 전체다(fp32 가중치, 442 MB). 실제 INT8 모델이 아니므로 아래처럼 변환한다.
-- ④의 Linear 가중치는 59.6%가 0이다. ③과 같은 60% pruning 모델에서 출발했다(`qat_int8_model` 브랜치의 pruning 모델은 이 브랜치의 `pipeline/2_pruning/models/`와 같은 파일이다).
+- ④의 Linear 가중치는 59.6%가 0이다. ③과 같은 60% pruning 모델에서 출발했다(`qat_int8_model` 브랜치의 pruning 모델은 ③을 만든 `feature/prunning_o_DynINT8` 브랜치의 `pipeline/2_pruning/models/`와 같은 파일이다).
 
 ## 변환 과정
 

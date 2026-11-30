@@ -1,9 +1,10 @@
-"""3단계: 프루닝(0.6) + 회복학습이 끝난 PyTorch 모델을 FP32 ONNX로 변환한다.
+"""PyTorch 모델 폴더를 FP32 ONNX로 변환한다.
 
 Optimum의 ORTModelForSequenceClassification(export=True)으로 변환하므로,
-4단계의 ORTQuantizer가 그대로 읽을 수 있는 폴더(model.onnx + config + tokenizer)가 만들어진다.
+quantize_onnx.py의 ORTQuantizer가 그대로 읽을 수 있는 폴더(model.onnx + config + tokenizer)가 만들어진다.
+이 브랜치에서는 extract_qat_weights.py로 만든 ④⑤ QAT 가중치 폴더를 변환하는 데 쓴다.
 
-    .venv/Scripts/python pipeline/scripts/export_onnx.py
+    .venv/Scripts/python pipeline/scripts/export_onnx.py --model-dir <PyTorch 폴더> --output-dir <ONNX 폴더>
 """
 
 import argparse
@@ -20,12 +21,11 @@ PROJECT_ROOT = PIPELINE_DIR.parent
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--model-dir", type=Path, default=PIPELINE_DIR / "2_pruning" / "models",
-                        help="프루닝된 PyTorch 모델 폴더 (기본: pipeline/2_pruning/models/)")
+    parser.add_argument("--model-dir", type=Path, required=True,
+                        help="PyTorch 모델 폴더 (config.json + model.safetensors)")
     parser.add_argument("--tokenizer-dir", type=Path, default=PIPELINE_DIR / "1_finetuned_model",
                         help="tokenizer.json이 있는 폴더 (기본: pipeline/1_finetuned_model/)")
-    parser.add_argument("--output-dir", type=Path, default=PIPELINE_DIR / "3_onnx_fp32",
-                        help="FP32 ONNX 저장 폴더 (기본: pipeline/3_onnx_fp32/)")
+    parser.add_argument("--output-dir", type=Path, required=True, help="FP32 ONNX 저장 폴더")
     args = parser.parse_args()
 
     output_dir = args.output_dir.resolve()

@@ -1,6 +1,6 @@
 # 경량화 변형 5종 비교
 
-> 이 문서는 `feature/prunning_x_DynInt8` 브랜치의 `docs/VARIANT_COMPARISON.md`와 같은 내용이다. ①·② 모델과 측정 스크립트(`scripts/benchmark.py`)는 그 브랜치에 있고, 이 브랜치에는 ③ 모델과 측정 결과 파일만 있다.
+> 이 문서는 `feature/prunning_x_DynInt8` 브랜치의 `docs/VARIANT_COMPARISON.md`를 바탕으로 한다. ①·② 모델과 PC 측정 스크립트(`scripts/benchmark.py`)는 그 브랜치에, ③을 만든 과정과 PC 측정 결과 파일은 `feature/prunning_o_DynINT8` 브랜치에 있다. 이 브랜치(`feature/qat-onnx`)에는 ③·④·⑤ INT8 모델과 모바일 측정 도구가 있다.
 
 fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지 방법으로 경량화한 결과를 한 표로 비교한다. 기준은 **① ONNX fp32**이다.
 
@@ -10,11 +10,11 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 |---|---|---|---|---|---|
 | ① | ONNX fp32 (기준) | 없음 | 없음 | `onnx/` | 완료 |
 | ② | Dynamic INT8 | 없음 | 동적 INT8 (학습 없음) | `onnx-int8/` | 완료 |
-| ③ | Pruning + Dynamic INT8 | 비구조적 60% + 회복학습 | 동적 INT8 (학습 없음) | `onnx-pruned-int8/` (이 브랜치) | 완료 |
-| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` (`feature/qat-onnx` 브랜치) | 변환 완료, 측정 예정 |
-| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` (`feature/qat-onnx` 브랜치) | 변환 완료, 측정 예정 |
+| ③ | Pruning + Dynamic INT8 | 비구조적 60% + 회복학습 | 동적 INT8 (학습 없음) | `onnx-pruned-int8/` | 완료 |
+| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` | 변환 완료, 측정 예정 |
+| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` | 변환 완료, 측정 예정 |
 
-- ③과 ④는 **같은 pruning 모델**에서 출발해야 양자화 방법만의 차이를 볼 수 있다. ③에 쓴 pruning 모델은 이 브랜치의 `pipeline/2_pruning/models/`(L1 비구조적 60%, 회복학습 5 epoch)이다.
+- ③과 ④는 **같은 pruning 모델**에서 출발해야 양자화 방법만의 차이를 볼 수 있다. ③에 쓴 pruning 모델은 `feature/prunning_o_DynINT8` 브랜치의 `pipeline/2_pruning/models/`(L1 비구조적 60%, 회복학습 5 epoch)이다.
 - **②~⑤는 모두 동적 INT8이다.** 처음에는 ④·⑤를 정적 INT8(활성값 범위를 학습으로 정해 고정)로 계획했지만, 실제 QAT 학습(`feature/qat` 브랜치 `train_qat.py`, torchao)은 활성값을 **토큰별로 추론할 때마다** 양자화하는 동적 방식이다. QAT(언제 양자화를 고려하나: 학습 중)와 정적/동적(활성값 범위를 언제 정하나: 미리/추론 때)은 서로 다른 선택이라, QAT라고 해서 정적인 것은 아니다.
 - 따라서 ②·③과 ④·⑤의 차이는 **QAT 재학습 여부와 가중치 양자화 단위**(②③ 텐서별, ④⑤ 채널별)다. "동적 대 정적" 차이는 이 비교에 들어 있지 않다. 변환 과정은 [QAT_ONNX.md](QAT_ONNX.md)에 있다.
 
@@ -40,7 +40,7 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 
 - **크기와 속도는 ②와 사실상 같다.** 비구조적 pruning은 가중치의 60%를 0으로 만들지만, ONNX는 0도 일반 숫자처럼 저장하고 계산한다. 그래서 파일 크기(106.3 MB)와 연산량이 ②와 같다. 지연시간도 test 측정(스레드 4)에서는 ③이, validation 측정(스레드 4)과 스레드 1 측정에서는 ②가 조금 빨랐다. 일정한 차이가 아니라 측정 편차 범위다.
 - **정확도는 ①보다 조금 높다.** test에서 BA +1.1, M-F1 +1.4, validation에서 BA +0.5, M-F1 +0.6이다. Sarcasm 재현율(Recall-S)은 내려가고 Non-Sarcasm 재현율(Recall-N)이 올라서, 비꼼 쪽으로 쏠렸던 예측이 조금 균형을 찾았다.
-- **① 대비 일치율(93~94%)이 낮은 것은 양자화 때문이 아니다.** ③은 pruning 뒤 회복학습을 다시 한 다른 모델이라 ①과 예측이 달라진다. 같은 pruning 모델의 fp32 ONNX와 비교하면 INT8 양자화 후 일치율은 test 98.7%, validation 98.4%로 ②와 비슷하다([results/pruned_dynint8_test.json](../results/pruned_dynint8_test.json), [validation](../results/pruned_dynint8_validation.json)).
+- **① 대비 일치율(93~94%)이 낮은 것은 양자화 때문이 아니다.** ③은 pruning 뒤 회복학습을 다시 한 다른 모델이라 ①과 예측이 달라진다. 같은 pruning 모델의 fp32 ONNX와 비교하면 INT8 양자화 후 일치율은 test 98.7%, validation 98.4%로 ②와 비슷하다(`feature/prunning_o_DynINT8` 브랜치의 `results/pruned_dynint8_test.json`, `results/pruned_dynint8_validation.json`).
 - **크기나 속도까지 줄이려면** 구조적 pruning(헤드·뉴런 단위로 실제 제거)이나 희소 행렬을 지원하는 런타임이 필요하다.
 
 ## 정확도 상세
@@ -119,9 +119,9 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 
 | 파일 | 내용 |
 |---|---|
-| [20261118_172843_pc_pruned_int8_t4_test.json](../results/benchmark/20261118_172843_pc_pruned_int8_t4_test.json) | ①·②·③, test 셋, 스레드 4 |
-| [20261118_173342_pc_pruned_int8_t4_validation.json](../results/benchmark/20261118_173342_pc_pruned_int8_t4_validation.json) | ①·②·③, validation 셋, 스레드 4 |
-| [20261118_173454_pc_pruned_int8_t1_latency.json](../results/benchmark/20261118_173454_pc_pruned_int8_t1_latency.json) | ①·②·③, 속도만, 스레드 1 |
+| `20261118_172843_pc_pruned_int8_t4_test.json` (`feature/prunning_o_DynINT8` 브랜치) | ①·②·③, test 셋, 스레드 4 |
+| `20261118_173342_pc_pruned_int8_t4_validation.json` (`feature/prunning_o_DynINT8` 브랜치) | ①·②·③, validation 셋, 스레드 4 |
+| `20261118_173454_pc_pruned_int8_t1_latency.json` (`feature/prunning_o_DynINT8` 브랜치) | ①·②·③, 속도만, 스레드 1 |
 | `20261113_190050_pc_int8_t4_test.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) ①·②, test 셋, 스레드 4 |
 | `20261113_190347_pc_int8_t4_validation.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) ①·②, validation 셋, 스레드 4 |
 | `20261113_190427_pc_int8_t1_latency.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) ①·②, 속도만, 스레드 1 |

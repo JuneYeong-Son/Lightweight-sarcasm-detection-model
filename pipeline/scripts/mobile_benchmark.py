@@ -41,8 +41,9 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 DATA_DIR = PROJECT_ROOT / "data"
 LABEL_MAP = {"Non-Sarcasm": 0, "Sarcasm": 1}
 DEFAULT_MODELS = (
-    f"pruned-fp32={PROJECT_ROOT / 'pipeline' / '3_onnx_fp32'}",
     f"pruned-int8={PROJECT_ROOT / 'onnx-pruned-int8'}",
+    f"pruned-qat-int8={PROJECT_ROOT / 'onnx-pruned-qat-int8'}",
+    f"qat-int8={PROJECT_ROOT / 'onnx-qat-int8'}",
 )
 
 

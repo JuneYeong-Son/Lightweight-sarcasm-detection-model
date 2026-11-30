@@ -1,10 +1,11 @@
-"""4단계: FP32 ONNX에 ORTQuantizer + arm64(is_static=False) 동적 INT8 양자화를 적용한다.
+"""FP32 ONNX에 ORTQuantizer + arm64(is_static=False) 동적 INT8 양자화를 적용한다.
 
 동적 양자화: 가중치는 미리 int8로 저장하고, 활성값은 추론 때마다 범위를 계산해 int8로 바꾼다.
 보정(calibration) 데이터가 필요 없다. arm64 설정은 안드로이드(ARM) 기기 실행을 목표로 한다.
 
-    .venv/Scripts/python pipeline/scripts/quantize_onnx.py
-    .venv/Scripts/python pipeline/scripts/quantize_onnx.py --per-channel
+    # ④⑤ QAT 모델 (가중치 채널별 + reduce_range)
+    .venv/Scripts/python pipeline/scripts/quantize_onnx.py --input-dir <fp32 ONNX 폴더> \\
+        --output-dir onnx-qat-int8 --per-channel --reduce-range
 """
 
 import argparse
@@ -43,10 +44,9 @@ def run(onnx_path: Path, input_ids, attention_mask):
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--input-dir", type=Path, default=PIPELINE_DIR / "3_onnx_fp32",
-                        help="FP32 model.onnx 폴더 (기본: pipeline/3_onnx_fp32/)")
-    parser.add_argument("--output-dir", type=Path, default=PROJECT_ROOT / "onnx-pruned-int8",
-                        help="양자화 결과 폴더 (기본: onnx-pruned-int8/)")
+    parser.add_argument("--input-dir", type=Path, required=True, help="FP32 model.onnx 폴더")
+    parser.add_argument("--output-dir", type=Path, required=True,
+                        help="양자화 결과 폴더 (예: onnx-qat-int8/)")
     parser.add_argument("--per-channel", action="store_true",
                         help="출력 채널별 scale 사용 (정확도↑, 크기 약간↑)")
     parser.add_argument("--reduce-range", action="store_true",

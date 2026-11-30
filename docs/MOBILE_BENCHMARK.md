@@ -82,7 +82,7 @@ python pipeline/scripts/mobile_benchmark.py run --device-name galaxy-s24 \
 
 | 옵션 | 기본값 | 설명 |
 |---|---|---|
-| `--models` | `pruned-fp32`, `pruned-int8` | `이름=폴더` 목록. 폴더에 `model.onnx`와 `tokenizer.json`이 있어야 한다 |
+| `--models` | `pruned-int8`, `pruned-qat-int8`, `qat-int8` (이 브랜치의 ③④⑤) | `이름=폴더` 목록. 폴더에 `model.onnx`와 `tokenizer.json`이 있어야 한다 |
 | `--threads` | 4 | 여러 개를 주면 모두 측정한다 (예: `1 2 4 8`) |
 | `--split` | test | `validation`도 가능하다 |
 | `--no-eval` / `--eval-limit` | 꺼짐 / 전체 | 정확도 평가를 생략하거나 문장 수를 줄인다 |
