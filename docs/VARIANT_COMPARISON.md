@@ -11,8 +11,8 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 | ① | ONNX fp32 (기준) | 없음 | 없음 | `onnx/` | 완료 |
 | ② | Dynamic INT8 | 없음 | 동적 INT8 (학습 없음) | `onnx-int8/` | 완료 |
 | ③ | Pruning + Dynamic INT8 | 비구조적 60% + 회복학습 | 동적 INT8 (학습 없음) | `onnx-pruned-int8/` | 완료 |
-| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` | 변환 완료, 측정 예정 |
-| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` | 변환 완료, 측정 예정 |
+| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` | 모바일 측정 완료 ([MOBILE_RESULTS.md](MOBILE_RESULTS.md)), PC 속도 측정 전 |
+| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` | 모바일 측정 완료 ([MOBILE_RESULTS.md](MOBILE_RESULTS.md)), PC 속도 측정 전 |
 
 - ③과 ④는 **같은 pruning 모델**에서 출발해야 양자화 방법만의 차이를 볼 수 있다. ③에 쓴 pruning 모델은 `feature/prunning_o_DynINT8` 브랜치의 `pipeline/2_pruning/models/`(L1 비구조적 60%, 회복학습 5 epoch)이다.
 - **②~⑤는 모두 동적 INT8이다.** 처음에는 ④·⑤를 정적 INT8(활성값 범위를 학습으로 정해 고정)로 계획했지만, 실제 QAT 학습(`feature/qat` 브랜치 `train_qat.py`, torchao)은 활성값을 **토큰별로 추론할 때마다** 양자화하는 동적 방식이다. QAT(언제 양자화를 고려하나: 학습 중)와 정적/동적(활성값 범위를 언제 정하나: 미리/추론 때)은 서로 다른 선택이라, QAT라고 해서 정적인 것은 아니다.
