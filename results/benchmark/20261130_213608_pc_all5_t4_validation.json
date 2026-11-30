@@ -1,0 +1,309 @@
+{
+  "timestamp": "2026-11-30T21:36:08",
+  "device": {
+    "name": "pc",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "cpu_count": 12,
+    "python": "3.13.5"
+  },
+  "settings": {
+    "backends": [
+      "onnx",
+      "onnx-int8",
+      "onnx-pruned-int8",
+      "onnx-pruned-qat-int8",
+      "onnx-qat-int8"
+    ],
+    "threads": 4,
+    "split": "validation",
+    "max_length": 256,
+    "latency_samples": 32,
+    "warmup": 5,
+    "runs": 50,
+    "batch_size": 8,
+    "eval": true,
+    "eval_limit": null
+  },
+  "results": [
+    {
+      "backend": "onnx",
+      "files": [
+        "onnx\\model.onnx"
+      ],
+      "file_size_mb": 422.1971616744995,
+      "load_seconds": 0.9176580999046564,
+      "latency_ms": {
+        "mean": 77.23004998639226,
+        "median": 73.82305013015866,
+        "p90": 105.26656014844775,
+        "min": 31.94670006632805,
+        "max": 126.1792997829616,
+        "std": 18.681093015601064
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 102.96875,
+        "seq_len_max": 173
+      },
+      "versions": {
+        "numpy": "2.4.6",
+        "transformers": "5.22.1",
+        "onnxruntime": "1.31.1"
+      },
+      "eval": {
+        "split": "validation",
+        "samples": 1321,
+        "accuracy": 0.7585162755488266,
+        "f1_sarcasm": 0.8272874932322686,
+        "balanced_accuracy": 0.705750024008451,
+        "macro_f1": 0.7130148157985243,
+        "weighted_f1": 0.7373226298476402,
+        "precision_s": 0.7304015296367112,
+        "recall_s": 0.9538077403245943,
+        "precision_n": 0.8654545454545455,
+        "recall_n": 0.4576923076923077,
+        "predicted_sarcasm_ratio": 0.7918243754731265,
+        "f1": 0.8272874932322686,
+        "seconds": 112.93239039974287,
+        "samples_per_second": 11.697264135861307
+      },
+      "memory_mb": {
+        "before_load": 494.546875,
+        "after_load": 943.421875,
+        "model_load_increase": 448.875,
+        "peak": 1060.9453125
+      }
+    },
+    {
+      "backend": "onnx-int8",
+      "files": [
+        "onnx-int8\\model.onnx"
+      ],
+      "file_size_mb": 106.24839973449707,
+      "load_seconds": 0.3303864002227783,
+      "latency_ms": {
+        "mean": 43.257308043539524,
+        "median": 42.17049991711974,
+        "p90": 57.39337978884578,
+        "min": 16.73510018736124,
+        "max": 69.76570002734661,
+        "std": 11.105609526326363
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 102.96875,
+        "seq_len_max": 173
+      },
+      "versions": {
+        "numpy": "2.4.6",
+        "transformers": "5.22.1",
+        "onnxruntime": "1.31.1"
+      },
+      "eval": {
+        "split": "validation",
+        "samples": 1321,
+        "accuracy": 0.761544284632854,
+        "f1_sarcasm": 0.830736163353036,
+        "balanced_accuracy": 0.7065603092288486,
+        "macro_f1": 0.7137035490260699,
+        "weighted_f1": 0.7385984503325631,
+        "precision_s": 0.7292452830188679,
+        "recall_s": 0.9650436953807741,
+        "precision_n": 0.89272030651341,
+        "recall_n": 0.4480769230769231,
+        "predicted_sarcasm_ratio": 0.8024224072672218,
+        "f1": 0.830736163353036,
+        "seconds": 69.277363399975,
+        "samples_per_second": 19.068277647536405
+      },
+      "memory_mb": {
+        "before_load": 493.46484375,
+        "after_load": 640.671875,
+        "model_load_increase": 147.20703125,
+        "peak": 777.0234375
+      }
+    },
+    {
+      "backend": "onnx-pruned-int8",
+      "files": [
+        "..\\..\\..\\..\\..\\..\\..\\..\\Desktop\\Base_model_ver2\\onnx-pruned-int8\\model.onnx"
+      ],
+      "file_size_mb": 106.27577590942383,
+      "load_seconds": 0.5158591000363231,
+      "latency_ms": {
+        "mean": 44.06978999264538,
+        "median": 42.0029500965029,
+        "p90": 59.6284999512136,
+        "min": 17.21179997548461,
+        "max": 72.58269982412457,
+        "std": 10.963048568167954
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 102.96875,
+        "seq_len_max": 173
+      },
+      "versions": {
+        "numpy": "2.4.6",
+        "transformers": "5.22.1",
+        "onnxruntime": "1.31.1"
+      },
+      "eval": {
+        "split": "validation",
+        "samples": 1321,
+        "accuracy": 0.757002271006813,
+        "f1_sarcasm": 0.8225538971807629,
+        "balanced_accuracy": 0.7105733218092769,
+        "macro_f1": 0.7185998777620501,
+        "weighted_f1": 0.7407127312493009,
+        "precision_s": 0.7380952380952381,
+        "recall_s": 0.9288389513108615,
+        "precision_n": 0.8178913738019169,
+        "recall_n": 0.49230769230769234,
+        "predicted_sarcasm_ratio": 0.7630582891748675,
+        "f1": 0.8225538971807629,
+        "seconds": 67.80128809995949,
+        "samples_per_second": 19.483405655250216
+      },
+      "memory_mb": {
+        "before_load": 493.85546875,
+        "after_load": 639.66015625,
+        "model_load_increase": 145.8046875,
+        "peak": 732.10546875
+      }
+    },
+    {
+      "backend": "onnx-pruned-qat-int8",
+      "files": [
+        "..\\..\\..\\..\\..\\..\\..\\..\\Desktop\\Base_model_ver2\\onnx-pruned-qat-int8\\model.onnx"
+      ],
+      "file_size_mb": 106.67530250549316,
+      "load_seconds": 0.5411743000149727,
+      "latency_ms": {
+        "mean": 45.04903596825898,
+        "median": 43.891750276088715,
+        "p90": 61.03189983405173,
+        "min": 18.883000127971172,
+        "max": 77.66060018911958,
+        "std": 11.856664657826292
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 102.96875,
+        "seq_len_max": 173
+      },
+      "versions": {
+        "numpy": "2.4.6",
+        "transformers": "5.22.1",
+        "onnxruntime": "1.31.1"
+      },
+      "eval": {
+        "split": "validation",
+        "samples": 1321,
+        "accuracy": 0.7630582891748675,
+        "f1_sarcasm": 0.8212450028555112,
+        "balanced_accuracy": 0.7266985979064631,
+        "macro_f1": 0.7349771591157466,
+        "weighted_f1": 0.753327851084614,
+        "precision_s": 0.7568421052631579,
+        "recall_s": 0.8976279650436954,
+        "precision_n": 0.7789757412398922,
+        "recall_n": 0.5557692307692308,
+        "predicted_sarcasm_ratio": 0.7191521574564723,
+        "f1": 0.8212450028555112,
+        "seconds": 67.19812890002504,
+        "samples_per_second": 19.658285455616426
+      },
+      "memory_mb": {
+        "before_load": 494.05078125,
+        "after_load": 643.73046875,
+        "model_load_increase": 149.6796875,
+        "peak": 731.015625
+      }
+    },
+    {
+      "backend": "onnx-qat-int8",
+      "files": [
+        "..\\..\\..\\..\\..\\..\\..\\..\\Desktop\\Base_model_ver2\\onnx-qat-int8\\model.onnx"
+      ],
+      "file_size_mb": 106.67530250549316,
+      "load_seconds": 0.5014646998606622,
+      "latency_ms": {
+        "mean": 43.371921982616186,
+        "median": 42.095850221812725,
+        "p90": 56.89608976244927,
+        "min": 16.092800069600344,
+        "max": 72.11569976061583,
+        "std": 11.049971608671243
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 102.96875,
+        "seq_len_max": 173
+      },
+      "versions": {
+        "numpy": "2.4.6",
+        "transformers": "5.22.1",
+        "onnxruntime": "1.31.1"
+      },
+      "eval": {
+        "split": "validation",
+        "samples": 1321,
+        "accuracy": 0.7456472369417109,
+        "f1_sarcasm": 0.798802395209581,
+        "balanced_accuracy": 0.7221237875732258,
+        "macro_f1": 0.7265616914319509,
+        "weighted_f1": 0.7419285633180327,
+        "precision_s": 0.7675489067894131,
+        "recall_s": 0.83270911360799,
+        "precision_n": 0.7035398230088495,
+        "recall_n": 0.6115384615384616,
+        "predicted_sarcasm_ratio": 0.6578349735049205,
+        "f1": 0.798802395209581,
+        "seconds": 67.57935170037672,
+        "samples_per_second": 19.547390834065016
+      },
+      "memory_mb": {
+        "before_load": 493.29296875,
+        "after_load": 643.55859375,
+        "model_load_increase": 150.265625,
+        "peak": 729.66015625
+      }
+    }
+  ],
+  "agreement": [
+    {
+      "backends": [
+        "onnx",
+        "onnx-int8"
+      ],
+      "prediction_agreement": 0.987887963663891,
+      "max_logit_diff": 1.3781660199165344
+    },
+    {
+      "backends": [
+        "onnx",
+        "onnx-pruned-int8"
+      ],
+      "prediction_agreement": 0.9348978046934141,
+      "max_logit_diff": 2.329187296330929
+    },
+    {
+      "backends": [
+        "onnx",
+        "onnx-pruned-qat-int8"
+      ],
+      "prediction_agreement": 0.9137017411052233,
+      "max_logit_diff": 2.831195592880249
+    },
+    {
+      "backends": [
+        "onnx",
+        "onnx-qat-int8"
+      ],
+      "prediction_agreement": 0.8660105980317941,
+      "max_logit_diff": 3.142796218395233
+    }
+  ]
+}

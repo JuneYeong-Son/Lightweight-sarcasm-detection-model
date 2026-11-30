@@ -20,6 +20,7 @@ pipeline/scripts/      QAT 변환 (extract_qat_weights.py → export_onnx.py →
                        모바일 측정 (mobile_benchmark.py)
 pipeline/1_finetuned_model/  변환에 쓰는 모델 구조와 토크나이저
 data/                  평가 데이터 (KoCoSa validation/test)
+results/benchmark/     PC 측정 결과 (①~⑤)
 results/mobile/        폰 측정 결과
 docs/                  문서 (아래)
 ```
@@ -29,7 +30,7 @@ docs/                  문서 (아래)
 | 문서 | 내용 |
 |---|---|
 | [docs/QAT_ONNX.md](docs/QAT_ONNX.md) | ④⑤ 변환 과정, `reduce_range`가 필요한 이유, PC 정확도, 폰 측정 명령 |
-| [docs/VARIANT_COMPARISON.md](docs/VARIANT_COMPARISON.md) | 경량화 변형 5종 비교 (PC) |
+| [docs/VARIANT_COMPARISON.md](docs/VARIANT_COMPARISON.md) | 경량화 변형 5종 비교 (PC, 모바일) |
 | [docs/MOBILE_RESULTS.md](docs/MOBILE_RESULTS.md) | 모바일 측정 결과 |
 | [docs/MOBILE_BENCHMARK.md](docs/MOBILE_BENCHMARK.md) | 폰 환경 준비와 측정 방법 |
 | [docs/MOBILE_METRICS.md](docs/MOBILE_METRICS.md) | 지표별 측정 방법 |

@@ -1,51 +1,80 @@
-# 경량화 변형 5종 비교
+# 경량화 변형 5종 비교 (PC, 모바일)
 
-> 이 문서는 `feature/prunning_x_DynInt8` 브랜치의 `docs/VARIANT_COMPARISON.md`를 바탕으로 한다. ①·② 모델과 PC 측정 스크립트(`scripts/benchmark.py`)는 그 브랜치에, ③을 만든 과정과 PC 측정 결과 파일은 `feature/prunning_o_DynINT8` 브랜치에 있다. 이 브랜치(`feature/qat-onnx`)에는 ③·④·⑤ INT8 모델과 모바일 측정 도구가 있다.
+> 이 문서는 `feature/prunning_x_DynInt8` 브랜치의 `docs/VARIANT_COMPARISON.md`를 바탕으로 한다. ①·② 모델과 PC 측정 스크립트(`scripts/benchmark.py`)는 그 브랜치에, ③을 만든 과정은 `feature/prunning_o_DynINT8` 브랜치에 있다. 이 브랜치(`feature/qat-onnx`)에는 ③·④·⑤ INT8 모델, 모바일 측정 도구, PC·모바일 측정 결과가 있다.
 
-fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지 방법으로 경량화한 결과를 한 표로 비교한다. 기준은 **① ONNX fp32**이다.
+fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지 방법으로 경량화한 결과를 **PC**와 **모바일(Android)**에서 각각 비교한다. 기준은 **① ONNX fp32**이다.
 
 ## 비교 대상
 
-| # | 변형 | Pruning | 양자화 | 모델 위치 | 상태 |
-|---|---|---|---|---|---|
-| ① | ONNX fp32 (기준) | 없음 | 없음 | `onnx/` | 완료 |
-| ② | Dynamic INT8 | 없음 | 동적 INT8 (학습 없음) | `onnx-int8/` | 완료 |
-| ③ | Pruning + Dynamic INT8 | 비구조적 60% + 회복학습 | 동적 INT8 (학습 없음) | `onnx-pruned-int8/` | 완료 |
-| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` | 모바일 측정 완료 ([MOBILE_RESULTS.md](MOBILE_RESULTS.md)), PC 속도 측정 전 |
-| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` | 모바일 측정 완료 ([MOBILE_RESULTS.md](MOBILE_RESULTS.md)), PC 속도 측정 전 |
+| # | 변형 | Pruning | 양자화 | 모델 위치 |
+|---|---|---|---|---|
+| ① | ONNX fp32 (기준) | 없음 | 없음 | `onnx/` (`feature/prunning_x_DynInt8`) |
+| ② | Dynamic INT8 | 없음 | 동적 INT8 (학습 없음) | `onnx-int8/` (`feature/prunning_x_DynInt8`) |
+| ③ | Pruning + Dynamic INT8 | 비구조적 60% + 회복학습 | 동적 INT8 (학습 없음) | `onnx-pruned-int8/` |
+| ④ | Pruning + QAT | 비구조적 60% + 회복학습 (③과 같은 모델) | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-pruned-qat-int8/` |
+| ⑤ | QAT | 없음 | QAT 재학습 + 동적 INT8 (가중치 채널별) | `onnx-qat-int8/` |
 
-- ③과 ④는 **같은 pruning 모델**에서 출발해야 양자화 방법만의 차이를 볼 수 있다. ③에 쓴 pruning 모델은 `feature/prunning_o_DynINT8` 브랜치의 `pipeline/2_pruning/models/`(L1 비구조적 60%, 회복학습 5 epoch)이다.
+- ③과 ④는 **같은 pruning 모델**에서 출발한다. 그래서 둘의 차이가 QAT 재학습의 효과다. pruning 모델은 `feature/prunning_o_DynINT8` 브랜치의 `pipeline/2_pruning/models/`(L1 비구조적 60%, 회복학습 5 epoch)이다.
 - **②~⑤는 모두 동적 INT8이다.** 처음에는 ④·⑤를 정적 INT8(활성값 범위를 학습으로 정해 고정)로 계획했지만, 실제 QAT 학습(`feature/qat` 브랜치 `train_qat.py`, torchao)은 활성값을 **토큰별로 추론할 때마다** 양자화하는 동적 방식이다. QAT(언제 양자화를 고려하나: 학습 중)와 정적/동적(활성값 범위를 언제 정하나: 미리/추론 때)은 서로 다른 선택이라, QAT라고 해서 정적인 것은 아니다.
-- 따라서 ②·③과 ④·⑤의 차이는 **QAT 재학습 여부와 가중치 양자화 단위**(②③ 텐서별, ④⑤ 채널별)다. "동적 대 정적" 차이는 이 비교에 들어 있지 않다. 변환 과정은 [QAT_ONNX.md](QAT_ONNX.md)에 있다.
+- 따라서 ②·③과 ④·⑤의 차이는 **QAT 재학습 여부와 가중치 양자화 단위**(②③ 텐서별, ④⑤ 채널별)다. 변환 과정은 [QAT_ONNX.md](QAT_ONNX.md)에 있다.
 
-## 요약 (PC, 스레드 4)
+## 요약: PC (스레드 4)
 
-정확도는 test 셋(1,037개) 기준이고 단위는 %다. 변화는 ① 대비 값이다. 속도와 메모리는 ①·②·③을 한 번의 실행에서 함께 잰 값이다(2026-11-18).
+정확도는 test 셋(1,037개) 기준이고 단위는 %다. 괄호 안은 ① 대비 변화다. 다섯 모델을 **한 번의 실행에서 함께** 쟀다(2026-11-30).
 
 | 항목 | ① ONNX fp32 | ② Dynamic INT8 | ③ Pruning + DynINT8 | ④ Pruning + QAT | ⑤ QAT |
 |---|---|---|---|---|---|
-| 파일 크기 (MB) | 422.2 | **106.2** (−75%) | 106.3 (−75%) | | |
-| BA | 72.8 | 72.5 (−0.3) | **73.9** (+1.1) | | |
-| M-F1 | 72.5 | 72.2 (−0.3) | **73.9** (+1.4) | | |
-| F1(S) | 81.0 | 80.9 (−0.1) | **81.3** (+0.3) | | |
-| 예측 일치율 (① 대비) | 100 | 99.2 | 93.9 | | |
-| 지연시간 평균 (ms, batch 1) | 69.3 | 42.9 (1.62배) | **37.7** (1.84배) | | |
-| 지연시간 평균 (ms, 스레드 1) | 165.1 | **104.6** (1.58배) | 115.3 (1.43배) | | |
-| 모델 로드로 늘어난 메모리 (MB) | 449 | 146 (−67%) | **145** (−68%) | | |
-| 프로세스 최대 메모리 (MB) | 1,064 | 803 (−25%) | **730** (−31%) | | |
-| 모델 로드 (초) | 0.77 | **0.32** | 0.47 | | |
-| 평가 처리량 (개/초, batch 8) | 11.8 | 19.2 (+63%) | **20.2** (+72%) | | |
+| 파일 크기 (MB) | 422.2 | **106.2** (−75%) | 106.3 (−75%) | 106.7 (−75%) | 106.7 (−75%) |
+| BA | 72.8 | 72.5 (−0.2) | 73.9 (+1.1) | **74.6** (+1.8) | 73.4 (+0.6) |
+| M-F1 | 72.5 | 72.2 (−0.3) | 73.9 (+1.4) | **74.8** (+2.3) | 73.6 (+1.1) |
+| F1(S) | 81.0 | 80.9 (−0.1) | **81.3** (+0.3) | 80.7 (−0.3) | 78.8 (−2.2) |
+| 예측 일치율 (① 대비) | 100 | 99.2 | 93.9 | 92.0 | 88.7 |
+| 지연시간 평균 (ms, 스레드 4) | 68.0 | 42.6 (1.60배) | **41.8** (1.63배) | 43.9 (1.55배) | 44.0 (1.55배) |
+| 지연시간 평균 (ms, 스레드 1) | 178.9 | 101.7 (1.76배) | 97.3 (1.84배) | **95.9** (1.87배) | 98.2 (1.82배) |
+| 모델 로드로 늘어난 메모리 (MB) | 449 | 147 (−67%) | 147 (−67%) | 149 (−67%) | 149 (−67%) |
+| 프로세스 최대 메모리 (MB) | 1,064 | 803 (−25%) | 732 (−31%) | **730** (−31%) | **730** (−31%) |
+| 모델 로드 (초) | 0.76 | **0.31** | 0.48 | 0.48 | 0.48 |
+| 평가 처리량 (개/초, batch 8) | 10.9 | 18.5 (+70%) | **19.0** (+74%) | 18.9 (+73%) | 18.8 (+72%) |
 
-## ③ Pruning + DynINT8 결과 해석
+## 요약: 모바일 (Galaxy S23 FE, 스레드 4)
 
-- **크기와 속도는 ②와 사실상 같다.** 비구조적 pruning은 가중치의 60%를 0으로 만들지만, ONNX는 0도 일반 숫자처럼 저장하고 계산한다. 그래서 파일 크기(106.3 MB)와 연산량이 ②와 같다. 지연시간도 test 측정(스레드 4)에서는 ③이, validation 측정(스레드 4)과 스레드 1 측정에서는 ②가 조금 빨랐다. 일정한 차이가 아니라 측정 편차 범위다.
-- **정확도는 ①보다 조금 높다.** test에서 BA +1.1, M-F1 +1.4, validation에서 BA +0.5, M-F1 +0.6이다. Sarcasm 재현율(Recall-S)은 내려가고 Non-Sarcasm 재현율(Recall-N)이 올라서, 비꼼 쪽으로 쏠렸던 예측이 조금 균형을 찾았다.
-- **① 대비 일치율(93~94%)이 낮은 것은 양자화 때문이 아니다.** ③은 pruning 뒤 회복학습을 다시 한 다른 모델이라 ①과 예측이 달라진다. 같은 pruning 모델의 fp32 ONNX와 비교하면 INT8 양자화 후 일치율은 test 98.7%, validation 98.4%로 ②와 비슷하다(`feature/prunning_o_DynINT8` 브랜치의 `results/pruned_dynint8_test.json`, `results/pruned_dynint8_validation.json`).
-- **크기나 속도까지 줄이려면** 구조적 pruning(헤드·뉴런 단위로 실제 제거)이나 희소 행렬을 지원하는 런타임이 필요하다.
+정확도는 test 셋(1,037개) 기준이다. 속도·메모리·로드 시간은 측정 순서를 바꿔 두 번 잰 값의 평균이다. ①②③은 2026-11-25, ④⑤는 2026-11-30에 ①·③과 함께 쟀고, ④⑤의 배수와 비율은 같은 날 잰 ①을 기준으로 계산했다. 자세한 내용은 [MOBILE_RESULTS.md](MOBILE_RESULTS.md)에 있다.
+
+| 항목 | ① ONNX fp32 | ② Dynamic INT8 | ③ Pruning + DynINT8 | ④ Pruning + QAT | ⑤ QAT |
+|---|---|---|---|---|---|
+| 파일 크기 (MB) | 422.2 | **106.2** (−75%) | 106.3 (−75%) | 106.7 (−75%) | 106.7 (−75%) |
+| BA | 72.8 | 72.3 (−0.4) | 74.2 (+1.4) | **74.3** (+1.5) | 73.6 (+0.8) |
+| M-F1 | 72.5 | 72.0 (−0.5) | 74.2 (+1.7) | **74.5** (+2.0) | 73.8 (+1.3) |
+| F1(S) | 81.0 | 80.8 (−0.2) | **81.5** (+0.5) | 80.7 (−0.3) | 78.8 (−2.2) |
+| 예측 일치율 (① 대비) | 100 | 98.5 | 93.8 | 91.8 | 88.4 |
+| 지연시간 평균 (ms, 스레드 4) | 174.1 | **49.9** (3.49배) | 51.7 (3.37배) | 52.7 (3.32배) | 51.9 (3.37배) |
+| 지연시간 평균 (ms, 스레드 1) | 363.4 | 113.3 (3.21배) | 109.7 (3.31배) | 112.9 (3.19배) | **106.9** (3.37배) |
+| 모델 로드로 늘어난 메모리 (MB) | 474 | **159** (−66%) | 168 (−65%) | 166 (−65%) | 173 (−63%) |
+| 프로세스 최대 메모리 (MB) | 578 | 210 (−64%) | 211 (−64%) | 209 (−64%) | 216 (−63%) |
+| 모델 로드 (초) | 1.56 | 0.65 | 0.65 | 0.83 | 0.59 |
+| 첫 추론 (ms) | 114 | **37** | 42 | 58 | 45 |
+
+## 결과 해석
+
+**PC와 모바일에서 공통으로 보인 것**
+
+- **INT8 네 모델(②~⑤)은 크기, 속도, 메모리가 사실상 같다.** 모두 동적 INT8이고, 비구조적 pruning은 0도 일반 숫자처럼 저장하고 계산하기 때문이다. 모델 사이 지연시간 차이(PC 41.8~44.0 ms, 모바일 49.9~52.7 ms)는 측정 편차 범위이고, 스레드 수나 측정에 따라 순위가 바뀐다. 크기나 속도까지 줄이려면 구조적 pruning(헤드·뉴런 단위로 실제 제거)이나 희소 행렬을 지원하는 런타임이 필요하다.
+- **그래서 변형을 고르는 기준은 정확도다.** BA와 M-F1은 ④가 가장 높고(PC 74.6 / 74.8, 모바일 74.3 / 74.5), ③이 다음이다. ②는 ①과 거의 같다.
+- **④와 ③의 차이(QAT 재학습 효과)는 작다.** BA 기준 PC +0.7, 모바일 +0.1이다. 둘은 같은 pruning 모델에서 출발했다.
+- **QAT 모델(④⑤)은 비꼼(S)을 덜 예측한다.** test 셋의 실제 비꼼 비율은 55.0%인데, 비꼼 예측 비율은 ① 75.8%, ③ 73.4%, ④ 68.6%, ⑤ 64.5%다(PC). 그래서 Recall-N이 오르고 Recall-S가 내려간다. 두 클래스를 고르게 보는 BA·M-F1은 오르고, 비꼼 클래스만 보는 F1(S)는 내려간다(⑤ −2.2). 비꼼을 놓치지 않는 것이 중요하면 ③, 두 클래스의 균형이 중요하면 ④가 낫다.
+- **① 대비 일치율이 낮은 것(③ 94%, ④ 92%, ⑤ 89%)은 양자화 때문이 아니다.** ③④⑤는 추가로 학습한 다른 모델이라 ①과 예측이 달라진다. 각자의 fp32 모델과 비교하면 INT8 양자화 후 일치율은 98.4~98.7%로 ②(① 대비 99.2%)와 비슷하다(③: `feature/prunning_o_DynINT8` 브랜치 `results/pruned_dynint8_test.json`, ④⑤: [QAT_ONNX.md](QAT_ONNX.md#pc-확인-결과-test-셋-1037개-batch-1-단위-)).
+
+**PC와 모바일에서 다른 것**
+
+- **INT8의 속도 효과는 모바일에서 훨씬 크다.** ① 대비 PC는 1.6~1.9배, 모바일은 3.2~3.5배 빠르다. ARM CPU에서는 fp32 연산이 상대적으로 느리고 INT8 행렬곱이 잘 가속되기 때문으로 보인다. 모바일에서는 양자화가 사실상 필수다.
+- **메모리 절감률은 모바일에서 더 크게 보인다.** 모델 로드로 늘어난 메모리는 둘 다 약 −66%이지만, 프로세스 최대 메모리는 PC −25~31%, 모바일 −63~64%다. PC 측정 스크립트는 transformers 등을 함께 불러 기본 메모리가 약 500 MB이고, 모바일 스크립트는 onnxruntime·tokenizers·numpy만 써서 기본 메모리가 약 30 MB이기 때문이다. 모델 자체의 메모리 차이는 둘이 같다.
+- **정확도는 소수점 자리가 조금 다르다.** PC는 batch 8, 모바일은 batch 1로 평가했다. 동적 INT8은 입력 텐서 전체(패딩 포함)의 범위로 양자화 scale을 정하므로 batch 구성에 따라 값이 조금 달라진다. ARM과 x86의 INT8 커널 차이도 함께 들어 있다. 예: ④ BA PC 74.6 → 모바일 74.3, ⑤ 73.4 → 73.6. ①(fp32)은 PC와 모바일의 모든 지표가 같다.
 
 ## 정확도 상세
 
-논문(arXiv:2402.14428) Table 8 형식이고 단위는 %다.
+논문(arXiv:2402.14428) Table 8 형식이고 단위는 %다. 일치율은 ①과 예측이 같은 샘플의 비율이다.
+
+### PC (batch 8)
 
 **Test 셋 (1,037개)**
 
@@ -54,8 +83,8 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 | ① ONNX fp32 | 72.8 | 72.5 | 73.4 | 69.8 | 96.3 | 91.6 | 49.3 | 75.1 | 81.0 | 100 |
 | ② Dynamic INT8 | 72.5 | 72.2 | 73.1 | 69.6 | 96.5 | 91.9 | 48.6 | 74.9 | 80.9 | 99.2 |
 | ③ Pruning + DynINT8 | 73.9 | 73.9 | 74.6 | 71.1 | 94.9 | 89.5 | 52.9 | 76.0 | 81.3 | 93.9 |
-| ④ Pruning + QAT | | | | | | | | | | |
-| ⑤ QAT | | | | | | | | | | |
+| ④ Pruning + QAT | **74.6** | **74.8** | **75.4** | 72.7 | 90.7 | 83.7 | 58.5 | **76.2** | 80.7 | 92.0 |
+| ⑤ QAT | 73.4 | 73.6 | 74.1 | 72.9 | 85.6 | 77.7 | 61.2 | 74.6 | 78.8 | 88.7 |
 | *참고: KLUE-RoBERTa-base (논문)* | *74.0* | *74.1* | *74.7* | *71.5* | *93.4* | *87.2* | *54.7* | | | |
 
 **Validation 셋 (1,321개)**
@@ -65,53 +94,70 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 | ① ONNX fp32 | 70.6 | 71.3 | 73.7 | 73.0 | 95.4 | 86.5 | 45.8 | 75.9 | 82.7 | 100 |
 | ② Dynamic INT8 | 70.7 | 71.4 | 73.9 | 72.9 | 96.5 | 89.3 | 44.8 | 76.2 | 83.1 | 98.8 |
 | ③ Pruning + DynINT8 | 71.1 | 71.9 | 74.1 | 73.8 | 92.9 | 81.8 | 49.2 | 75.7 | 82.3 | 93.5 |
-| ④ Pruning + QAT | | | | | | | | | | |
-| ⑤ QAT | | | | | | | | | | |
+| ④ Pruning + QAT | **72.7** | **73.5** | **75.3** | 75.7 | 89.8 | 77.9 | 55.6 | **76.3** | 82.1 | 91.4 |
+| ⑤ QAT | 72.2 | 72.7 | 74.2 | 76.8 | 83.3 | 70.4 | 61.2 | 74.6 | 79.9 | 86.6 |
 
-일치율은 ①과 예측이 같은 샘플의 비율이다. ①과 예측이 달라진 샘플은 ②가 test 8개, validation 16개이고, ③이 test 63개, validation 86개다.
+①과 예측이 달라진 샘플은 test / validation에서 ② 8 / 16개, ③ 63 / 86개, ④ 83 / 114개, ⑤ 117 / 177개다. validation에서도 ④가 BA·M-F1이 가장 높아서, test 셋에서 본 순위가 우연이 아니다.
+
+### 모바일 (batch 1, test 셋 1,037개)
+
+| Model | BA | M-F1 | W-F1 | Precision-S | Recall-S | Precision-N | Recall-N | Acc | F1(S) | 일치율 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ① ONNX fp32 | 72.8 | 72.5 | 73.4 | 69.8 | 96.3 | 91.6 | 49.3 | 75.1 | 81.0 | 100 |
+| ② Dynamic INT8 | 72.3 | 72.0 | 72.9 | 69.4 | 96.5 | 91.8 | 48.2 | 74.7 | 80.8 | 98.5 |
+| ③ Pruning + DynINT8 | 74.2 | 74.2 | 74.9 | 71.3 | 95.1 | 89.9 | 53.3 | **76.3** | 81.5 | 93.8 |
+| ④ Pruning + QAT | **74.3** | **74.5** | **75.1** | 72.4 | 91.1 | 84.1 | 57.6 | 76.0 | 80.7 | 91.8 |
+| ⑤ QAT | 73.6 | 73.8 | 74.3 | 73.1 | 85.4 | 77.6 | 61.7 | 74.7 | 78.8 | 88.4 |
+
+같은 기기에서는 측정을 반복해도 logits가 완전히 같았다.
 
 ## 속도와 메모리 상세
 
-**지연시간 (batch 1, 단위 ms)**
+### PC: 지연시간 (batch 1, 단위 ms)
 
 | 스레드 | 모델 | 평균 | 중앙값 | p90 | 최소 | 최대 |
 |---|---|---|---|---|---|---|
-| 4 | ① ONNX fp32 | 69.3 | 63.9 | 92.7 | 34.6 | 109.9 |
-| 4 | ② Dynamic INT8 | 42.9 | 42.6 | 59.1 | 22.3 | 65.5 |
-| 4 | ③ Pruning + DynINT8 | 37.7 | 37.2 | 50.4 | 21.3 | 59.9 |
-| 4 | ④ Pruning + QAT | | | | | |
-| 4 | ⑤ QAT | | | | | |
-| 1 | ① ONNX fp32 | 165.1 | 161.7 | 224.8 | 63.3 | 283.8 |
-| 1 | ② Dynamic INT8 | 104.6 | 100.9 | 138.7 | 34.9 | 175.6 |
-| 1 | ③ Pruning + DynINT8 | 115.3 | 111.0 | 155.9 | 42.5 | 231.1 |
-| 1 | ④ Pruning + QAT | | | | | |
-| 1 | ⑤ QAT | | | | | |
+| 4 | ① ONNX fp32 | 68.0 | 67.3 | 95.0 | 41.2 | 104.9 |
+| 4 | ② Dynamic INT8 | 42.6 | 39.1 | 59.7 | 25.5 | 67.8 |
+| 4 | ③ Pruning + DynINT8 | 41.8 | 38.7 | 59.9 | 25.9 | 63.4 |
+| 4 | ④ Pruning + QAT | 43.9 | 42.1 | 60.7 | 27.8 | 65.8 |
+| 4 | ⑤ QAT | 44.0 | 42.1 | 59.5 | 26.6 | 65.5 |
+| 1 | ① ONNX fp32 | 178.9 | 170.1 | 239.5 | 70.1 | 288.6 |
+| 1 | ② Dynamic INT8 | 101.7 | 97.2 | 139.9 | 36.4 | 179.7 |
+| 1 | ③ Pruning + DynINT8 | 97.3 | 92.4 | 137.8 | 37.7 | 171.4 |
+| 1 | ④ Pruning + QAT | 95.9 | 90.3 | 133.3 | 35.9 | 164.5 |
+| 1 | ⑤ QAT | 98.2 | 94.3 | 135.1 | 36.9 | 177.2 |
 
 스레드 4는 test 셋, 스레드 1은 validation 셋의 앞쪽 32개 문장(평균 약 103 토큰)으로 쟀다. 5번 예열한 뒤 50번 측정했다.
 
-**메모리와 크기**
+### PC: 메모리와 크기
 
 | 모델 | 파일 크기 (MB) | 로드로 늘어난 메모리 (MB) | 프로세스 최대 메모리 (MB) | 모델 로드 (초) |
 |---|---|---|---|---|
-| ① ONNX fp32 | 422.2 | 449 | 1,064 | 0.77 |
-| ② Dynamic INT8 | 106.2 | 146 | 803 | 0.32 |
-| ③ Pruning + DynINT8 | 106.3 | 145 | 730 | 0.47 |
-| ④ Pruning + QAT | | | | |
-| ⑤ QAT | | | | |
+| ① ONNX fp32 | 422.2 | 449 | 1,064 | 0.76 |
+| ② Dynamic INT8 | 106.2 | 147 | 803 | 0.31 |
+| ③ Pruning + DynINT8 | 106.3 | 147 | 732 | 0.48 |
+| ④ Pruning + QAT | 106.7 | 149 | 730 | 0.48 |
+| ⑤ QAT | 106.7 | 149 | 730 | 0.48 |
 
-모바일(Android) 결과는 [MOBILE_RESULTS.md](MOBILE_RESULTS.md)에 같은 형식으로 정리했다. 모바일에서는 INT8의 속도 효과가 PC보다 커서 ① 대비 3.2~3.5배 빨랐고, 최대 메모리는 약 1/3로 줄었다.
+### 모바일
+
+지연시간 분포, 2분 지속 부하(발열), 측정 순서별 값은 [MOBILE_RESULTS.md](MOBILE_RESULTS.md#속도-상세)에 있다. 지속 부하에서 느려지는 정도는 모델보다 측정 순서에 따라 정해져서, 변형 사이의 발열 차이는 확인되지 않았다.
 
 ## 측정 조건
 
-| 항목 | 값 |
-|---|---|
-| 장치 | PC (Windows 10, CPU 12 논리 코어), Python 3.13.5 |
-| 런타임 | ONNX Runtime 1.31.1, CPUExecutionProvider, ORT_ENABLE_ALL |
-| 입력 | `context` + `response` 문장쌍, 최대 256 토큰 |
-| 정확도 평가 | 데이터 전체, batch 8 |
-| 스크립트 | `benchmark.py` (`feature/prunning_x_DynInt8` 브랜치) (모델마다 별도 프로세스, 모델 사이 10초 대기) |
+| 항목 | PC | 모바일 |
+|---|---|---|
+| 장치 | Windows 10, AMD Ryzen 5 5600X (12 논리 코어) | Galaxy S23 FE (SM-S711N, Exynos 2200, 8코어), Android 16 |
+| 실행 환경 | Python 3.13.5 | Termux + proot-distro Ubuntu, Python 3.14 |
+| 런타임 | ONNX Runtime 1.31.1, CPUExecutionProvider, ORT_ENABLE_ALL | 같음 |
+| 입력 | `context` + `response` 문장쌍, 최대 256 토큰 | 같음 |
+| 정확도 평가 | 데이터 전체, batch 8 | test 셋 전체, batch 1 (앱과 같은 조건) |
+| 지연시간 | 예열 5회, 측정 50회 | 예열 10회, 측정 100회, 순서를 바꿔 두 번 측정 |
+| 스크립트 | `benchmark.py` (`feature/prunning_x_DynInt8` 브랜치, 모델 사이 10초 대기) | [mobile_benchmark.py](../pipeline/scripts/mobile_benchmark.py) (모델 사이 30초 대기) |
+| 측정일 | 2026-11-30 (①~⑤ 한 번에) | 2026-11-25 (①②③), 2026-11-30 (①③④⑤) |
 
-**같은 실행 안에서 비교한다.** 같은 PC에서도 실행할 때마다 지연시간의 절대값이 20% 안팎으로 달라진다. 예를 들어 ① ONNX fp32의 평균 지연시간(스레드 4)은 `ONNX_COMPARISON.md` (`feature/prunning_x_DynInt8` 브랜치) 측정에서 78.4 ms, 11/13 측정에서 53.0 ms, 11/18 측정에서 69.3 ms였다. 그래서 ③을 추가하면서 ①·②·③을 한 번의 실행에서 다시 쟀고, 이 문서의 속도·메모리 값은 모두 11/18 측정값이다. 정확도는 실행마다 같아서 ①·②의 값이 이전 측정과 같다. ④·⑤를 추가할 때도 ①과 같은 실행에서 함께 재야 공정하다.
+**같은 실행 안에서 비교한다.** 같은 PC에서도 실행할 때마다 지연시간의 절대값이 20% 안팎으로 달라진다. 예를 들어 ① ONNX fp32의 평균 지연시간(스레드 4)은 11/13 측정에서 53.0 ms, 11/18 측정에서 69.3 ms, 11/30 측정에서 68.0 ms였다. 그래서 PC 값은 ①~⑤를 한 번의 실행에서 다시 잰 11/30 값으로 모두 바꿨다. 정확도는 실행마다 같아서 ①②③의 값이 이전 측정(11/18)과 같다.
 
 **양자화 도구.** ②는 `onnxruntime.quantization.quantize_dynamic`(가중치 int8, per-tensor), ③은 Optimum `ORTQuantizer` + `AutoQuantizationConfig.arm64(is_static=False)`(QOperator, 활성값 u8 / 가중치 s8, per-tensor)로 만들었다. 두 방법 모두 ONNX Runtime의 같은 동적 양자화를 쓴다. ④·⑤는 QAT 학습 가중치를 ③과 같은 Optimum arm64 동적 양자화로 변환하되, 학습 설정에 맞춰 가중치를 채널별(per-channel)로 하고 `reduce_range`를 켰다. `reduce_range`가 없으면 VNNI가 없는 x86 CPU에서 INT8 포화로 정확도가 크게 떨어진다([QAT_ONNX.md](QAT_ONNX.md#--reduce-range가-필요한-이유)).
 
@@ -119,20 +165,23 @@ fine-tuning한 비꼼 탐지 모델(klue/roberta-base + KoCoSa)을 다섯 가지
 
 | 파일 | 내용 |
 |---|---|
-| `20261118_172843_pc_pruned_int8_t4_test.json` (`feature/prunning_o_DynINT8` 브랜치) | ①·②·③, test 셋, 스레드 4 |
-| `20261118_173342_pc_pruned_int8_t4_validation.json` (`feature/prunning_o_DynINT8` 브랜치) | ①·②·③, validation 셋, 스레드 4 |
-| `20261118_173454_pc_pruned_int8_t1_latency.json` (`feature/prunning_o_DynINT8` 브랜치) | ①·②·③, 속도만, 스레드 1 |
-| `20261113_190050_pc_int8_t4_test.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) ①·②, test 셋, 스레드 4 |
-| `20261113_190347_pc_int8_t4_validation.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) ①·②, validation 셋, 스레드 4 |
-| `20261113_190427_pc_int8_t1_latency.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) ①·②, 속도만, 스레드 1 |
+| [results/benchmark/20261130_212800_pc_all5_t4_test.json](../results/benchmark/20261130_212800_pc_all5_t4_test.json) | PC ①~⑤, test 셋, 스레드 4 |
+| [results/benchmark/20261130_213608_pc_all5_t4_validation.json](../results/benchmark/20261130_213608_pc_all5_t4_validation.json) | PC ①~⑤, validation 셋, 스레드 4 |
+| [results/benchmark/20261130_213809_pc_all5_t1_latency.json](../results/benchmark/20261130_213809_pc_all5_t1_latency.json) | PC ①~⑤, 속도만, 스레드 1 |
+| [results/mobile/](../results/mobile/) | 모바일 측정 결과 ([MOBILE_RESULTS.md](MOBILE_RESULTS.md#결과-파일)) |
+| `20261118_*_pc_pruned_int8_*.json` (`feature/prunning_o_DynINT8` 브랜치) | (이전) PC ①·②·③ |
+| `20261113_*_pc_int8_*.json` (`feature/prunning_x_DynInt8` 브랜치) | (이전) PC ①·② |
+
+PC 측정은 `feature/prunning_x_DynInt8` 브랜치에서 실행한다. 그 브랜치의 `benchmark.py`는 ①②③만 받으므로, `BACKENDS`에 `onnx-pruned-qat-int8`, `onnx-qat-int8`을 추가하고 각 폴더 옵션(`--onnx-pruned-qat-int8-dir`, `--onnx-qat-int8-dir`)을 ③과 같은 방식으로 넣어서 실행했다.
 
 ```powershell
-python scripts\quantize_onnx.py                                   # ② 만들기
-# ③ 모델은 feature/prunning_o_DynINT8 브랜치에서 만든다 (pipeline/scripts/export_onnx.py → quantize_onnx.py)
-$P = "<feature/prunning_o_DynINT8 폴더>\onnx-pruned-int8"
-python scripts\benchmark.py --backends onnx onnx-int8 onnx-pruned-int8 --onnx-pruned-int8-dir $P --split test --threads 4
-python scripts\benchmark.py --backends onnx onnx-int8 onnx-pruned-int8 --onnx-pruned-int8-dir $P --split validation --threads 4
-python scripts\benchmark.py --backends onnx onnx-int8 onnx-pruned-int8 --onnx-pruned-int8-dir $P --no-eval --threads 1
+$Q = "<feature/qat-onnx 폴더>"
+$B = "--backends onnx onnx-int8 onnx-pruned-int8 onnx-pruned-qat-int8 onnx-qat-int8 " +
+     "--onnx-pruned-int8-dir $Q\onnx-pruned-int8 --onnx-pruned-qat-int8-dir $Q\onnx-pruned-qat-int8 " +
+     "--onnx-qat-int8-dir $Q\onnx-qat-int8 --device-name pc"
+python scripts\benchmark.py $B.Split(" ") --split test --threads 4
+python scripts\benchmark.py $B.Split(" ") --split validation --threads 4
+python scripts\benchmark.py $B.Split(" ") --no-eval --threads 1
 ```
 
-②를 만드는 과정은 `quantize_onnx.py` (`feature/prunning_x_DynInt8` 브랜치)를 참고한다.
+모바일 측정 방법은 [MOBILE_BENCHMARK.md](MOBILE_BENCHMARK.md)와 [QAT_ONNX.md](QAT_ONNX.md#폰에서-측정하기)에 있다.
