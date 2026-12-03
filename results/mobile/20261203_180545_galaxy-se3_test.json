@@ -1,0 +1,271 @@
+{
+  "timestamp": "2026-12-03T18:05:45",
+  "device": {
+    "name": "galaxy-se3",
+    "platform": "Linux-6.17.0-PRoot-Distro-aarch64-with-glibc2.43",
+    "machine": "aarch64",
+    "cpu_count": 8,
+    "cpu_max_mhz": [
+      1824,
+      1824,
+      1824,
+      1824,
+      2515,
+      2515,
+      2515,
+      2803
+    ],
+    "python": "3.14.4",
+    "versions": {
+      "onnxruntime": "1.31.1",
+      "tokenizers": "0.23.3",
+      "numpy": "2.5.4"
+    },
+    "battery": {
+      "capacity_percent": null,
+      "status": null
+    },
+    "temperature_c": {
+      "max_zone": null,
+      "battery": null
+    },
+    "android_model": "SM-S711N",
+    "android_soc": "s5e9925",
+    "android_version": "16"
+  },
+  "settings": {
+    "command": "run",
+    "models": [
+      "onnx=../sarcasm-x/onnx",
+      "onnx-int8=../sarcasm-x/onnx-int8",
+      "pruned-int8=onnx-pruned-int8",
+      "optimum-int8=onnx-optimum-int8"
+    ],
+    "threads": [
+      1
+    ],
+    "cooldown": 30,
+    "reference": null,
+    "device_name": "galaxy-se3",
+    "output_dir": "/root/sarcasm/results/mobile",
+    "split": "test",
+    "max_length": 256,
+    "latency_samples": 32,
+    "warmup": 10,
+    "runs": 100,
+    "no_eval": true,
+    "eval_limit": null,
+    "sustained_seconds": 0,
+    "sustained_window": 10
+  },
+  "results": [
+    {
+      "model": "onnx",
+      "model_dir": "../sarcasm-x/onnx",
+      "threads": 1,
+      "file_size_mb": 422.1971616744995,
+      "load_seconds": 1.7870241020573303,
+      "first_inference_ms": 254.3508200906217,
+      "latency_ms": {
+        "inference": {
+          "mean": 367.757430751808,
+          "median": 337.91037055198103,
+          "p90": 508.48935157991946,
+          "p99": 542.2704152355436,
+          "min": 229.26207003183663,
+          "max": 542.473983950913,
+          "std": 93.36684749893303
+        },
+        "tokenizer": {
+          "mean": 0.36606523557566106,
+          "median": 0.3394919913262129,
+          "p90": 0.45819478109478956,
+          "p99": 0.5661471665371212,
+          "min": 0.2608200302347541,
+          "max": 0.6101169856265187,
+          "std": 0.07319395026072137
+        },
+        "end_to_end": {
+          "mean": 368.12349598738365,
+          "median": 338.24226551223546,
+          "p90": 508.9058203040622,
+          "p99": 542.7533782401588,
+          "min": 229.53035205136985,
+          "max": 542.948632966727,
+          "std": 93.43223953493728
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "memory_mb": {
+        "before_load": 31.58984375,
+        "after_load": 505.70703125,
+        "model_load_increase": 474.1171875,
+        "peak": 582.1484375
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    },
+    {
+      "model": "onnx-int8",
+      "model_dir": "../sarcasm-x/onnx-int8",
+      "threads": 1,
+      "file_size_mb": 106.24839973449707,
+      "load_seconds": 0.5687816790305078,
+      "first_inference_ms": 84.12621100433171,
+      "latency_ms": {
+        "inference": {
+          "mean": 112.71947030210868,
+          "median": 103.72328147059307,
+          "p90": 156.0992382466793,
+          "p99": 173.1908539624419,
+          "min": 69.24199196510017,
+          "max": 173.27925702556968,
+          "std": 29.82369858803497
+        },
+        "tokenizer": {
+          "mean": 0.37113634985871613,
+          "median": 0.3450195654295385,
+          "p90": 0.4549731616862119,
+          "p99": 0.5571691365912582,
+          "min": 0.2641800092533231,
+          "max": 1.0581249371170998,
+          "std": 0.09300538700888808
+        },
+        "end_to_end": {
+          "mean": 113.09060665196739,
+          "median": 104.08455098513514,
+          "p90": 156.53508200775832,
+          "p99": 173.65649078041315,
+          "min": 69.50617197435349,
+          "max": 173.7537890439853,
+          "std": 29.88072839790184
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "memory_mb": {
+        "before_load": 29.23046875,
+        "after_load": 189.03515625,
+        "model_load_increase": 159.8046875,
+        "peak": 204.6171875
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    },
+    {
+      "model": "pruned-int8",
+      "model_dir": "onnx-pruned-int8",
+      "threads": 1,
+      "file_size_mb": 106.27577590942383,
+      "load_seconds": 0.6006745310733095,
+      "first_inference_ms": 75.91890695039183,
+      "latency_ms": {
+        "inference": {
+          "mean": 111.12869724398479,
+          "median": 101.0070699849166,
+          "p90": 153.60696106217802,
+          "p99": 168.92909337766469,
+          "min": 69.5230079581961,
+          "max": 169.42324198316783,
+          "std": 28.628658141221553
+        },
+        "tokenizer": {
+          "mean": 0.3689390711952001,
+          "median": 0.34666003193706274,
+          "p90": 0.4720626631751657,
+          "p99": 0.5178633984178306,
+          "min": 0.2642580075189471,
+          "max": 0.5460160318762064,
+          "std": 0.06820930669018878
+        },
+        "end_to_end": {
+          "mean": 111.49763631517999,
+          "median": 101.3624609913677,
+          "p90": 154.04872676590458,
+          "p99": 169.40461696241982,
+          "min": 69.79066401254386,
+          "max": 169.93515600915998,
+          "std": 28.692277729659388
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "memory_mb": {
+        "before_load": 30.1171875,
+        "after_load": 204.55078125,
+        "model_load_increase": 174.43359375,
+        "peak": 212.1796875
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    },
+    {
+      "model": "optimum-int8",
+      "model_dir": "onnx-optimum-int8",
+      "threads": 1,
+      "file_size_mb": 106.27577590942383,
+      "load_seconds": 0.605262304074131,
+      "first_inference_ms": 75.25531202554703,
+      "latency_ms": {
+        "inference": {
+          "mean": 111.52044766000472,
+          "median": 103.27365202829242,
+          "p90": 153.36601552553475,
+          "p99": 170.191852345597,
+          "min": 69.44093795027584,
+          "max": 170.5376950558275,
+          "std": 28.61841886090078
+        },
+        "tokenizer": {
+          "mean": 0.3662140329834074,
+          "median": 0.3519919700920582,
+          "p90": 0.45562527375295764,
+          "p99": 0.5000601592473694,
+          "min": 0.25906297378242016,
+          "max": 0.6529300007969141,
+          "std": 0.0673303660558327
+        },
+        "end_to_end": {
+          "mean": 111.88666169298813,
+          "median": 103.6308589973487,
+          "p90": 153.83618387859315,
+          "p99": 170.65891145030037,
+          "min": 69.703827961348,
+          "max": 171.01140599697828,
+          "std": 28.679290684147475
+        }
+      },
+      "latency_inputs": {
+        "samples": 32,
+        "seq_len_mean": 103.34375,
+        "seq_len_max": 155
+      },
+      "memory_mb": {
+        "before_load": 30.1171875,
+        "after_load": 193.64453125,
+        "model_load_increase": 163.52734375,
+        "peak": 202.81640625
+      },
+      "temperature_after_c": {
+        "max_zone": null,
+        "battery": null
+      }
+    }
+  ]
+}
