@@ -126,3 +126,7 @@ python predict.py   # 대화형
 - `[CLS] 맥락 [SEP] 응답 [SEP]` 형태의 문장쌍
 - 최대 256 토큰, 넘으면 긴 문장부터 자른다
 - `token_type_ids`는 쓰지 않는다(모델 입력은 `input_ids`, `attention_mask`)
+
+## 라이선스
+
+이 모델은 klue/roberta-base(CC BY-SA 4.0)를 KoCoSa 데이터셋으로 파인튜닝하고 경량화한 모델이다. 사용한 모델, 데이터셋, 라이브러리의 라이선스는 [저장소 README](../README.md#라이선스와-출처)에 정리했다.
