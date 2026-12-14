@@ -185,11 +185,4 @@ ONNX 변환과 INT8 양자화 과정, 다른 경량화 방법(Dynamic INT8 단�
 | [ONNX](https://github.com/onnx/onnx) | ONNX 변환 | Apache-2.0 |
 | [Optimum](https://github.com/huggingface/optimum) | ONNX 변환, INT8 양자화 | Apache-2.0 |
 
-### 실행 환경 도구 (Android)
 
-| 도구 | 라이선스 |
-|---|---|
-| [Termux](https://github.com/termux/termux-app) | GPL-3.0 (일부 구성요소는 MIT, Apache-2.0) |
-| [proot-distro](https://github.com/termux/proot-distro) | GPL-3.0 |
-
-이 도구들은 폰에서 실행 환경을 만드는 데만 쓰며, 이 저장소에 포함되어 있지 않다.
