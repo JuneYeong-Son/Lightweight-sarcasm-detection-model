@@ -81,9 +81,6 @@ python predict.py --file input.jsonl > output.jsonl
 
 ### 환경 설정
 
-1. Termux를 **F-Droid**나 **GitHub Releases**에서 설치한다. Play 스토어 버전은 업데이트가 멈춰 있어서 쓰지 않는다.
-2. Termux에서 Ubuntu와 Python을 준비한다.
-
 ```bash
 # Termux에서
 pkg update && pkg upgrade -y
@@ -104,8 +101,6 @@ cd ~/sarcasm
 git lfs pull --include="final_model/*"
 pip install -r final_model/requirements.txt
 
-ls -lh final_model/model.onnx   # 약 106M이면 정상. 수백 바이트면 git lfs pull이 안 된 것이다
-```
 
 ### 실행
 
@@ -120,10 +115,6 @@ python predict.py --context "오늘 시험 망쳤어" --response "와 정말 잘
 python predict.py   # 대화형
 ```
 
-- Galaxy S23 FE에서 문장 하나에 평균 약 50 ms(스레드 4), 모델 로드는 약 0.65초 걸린다.
-- 폰(ARM)과 PC(x86)는 INT8 연산이 조금 달라서, 경계에 있는 일부 문장(test 셋의 약 1%)은 결과가 PC와 다를 수 있다.
-- 실행 중 화면이 꺼져 멈추면 Termux 알림에서 **Acquire wakelock**을 누른다.
-
 ## 3. 파인튜닝·프루닝 코드 실행 
 
 ### 환경 설정
@@ -135,10 +126,9 @@ pip install torch transformers datasets scikit-learn
 ### 실행
 
 ```bash
-# 파인튜닝: 결과 모델은 ~/kocosa_full_model 에 저장된다
 python 코드.py
 
-# 프루닝: project/models/ 의 파인튜닝 모델을 불러온다
+# 프루닝 모델을 불러온다
 python project/prune_sweep.py     # 비율별 프루닝만 → project/models/pruned/
 python project/prune_recover.py   # 비율별 프루닝 + 회복학습 → project/models/pruned_recovered/
 ```
