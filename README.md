@@ -43,7 +43,6 @@ python -m venv .venv
 pip install -r final_model/requirements.txt
 ```
 
-최종 모델만 필요하면 경량화 전 모델(각 442 MB)을 받지 않도록 clone할 때 LFS를 건너뛰고 최종 모델만 받는다.
 
 ```bash
 GIT_LFS_SKIP_SMUDGE=1 git clone https://github.com/JuneYeong-Son/Lightweight-sarcasm-detection-model.git
@@ -125,18 +124,13 @@ python predict.py   # 대화형
 - 폰(ARM)과 PC(x86)는 INT8 연산이 조금 달라서, 경계에 있는 일부 문장(test 셋의 약 1%)은 결과가 PC와 다를 수 있다.
 - 실행 중 화면이 꺼져 멈추면 Termux 알림에서 **Acquire wakelock**을 누른다.
 
-## 3. 파인튜닝·프루닝 코드 실행 (선택)
-
-최종 모델을 쓰기만 할 때는 필요 없다. 모델을 다시 학습하거나 프루닝 실험을 재현할 때 쓴다.
+## 3. 파인튜닝·프루닝 코드 실행 
 
 ### 환경 설정
 
 ```bash
 pip install torch transformers datasets scikit-learn
 ```
-
-- KoCoSa 데이터셋은 처음 실행할 때 Hugging Face에서 자동으로 받는다.
-- 코드는 CPU로 학습하도록 되어 있다(`device = torch.device("cpu")`).
 
 ### 실행
 
@@ -149,7 +143,6 @@ python project/prune_sweep.py     # 비율별 프루닝만 → project/models/pr
 python project/prune_recover.py   # 비율별 프루닝 + 회복학습 → project/models/pruned_recovered/
 ```
 
-ONNX 변환과 INT8 양자화 과정, 다른 경량화 방법(Dynamic INT8 단독, QAT 등)과의 비교는 `feature/qat-onnx` 브랜치의 `docs/VARIANT_COMPARISON.md`에 있다.
 
 ## 라이선스와 출처
 
