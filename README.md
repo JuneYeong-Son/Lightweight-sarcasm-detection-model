@@ -79,7 +79,7 @@ python predict.py --file input.jsonl > output.jsonl
 
 폰에 Linux 환경(Termux + Ubuntu)을 만들고 PC와 같은 스크립트를 실행한다.
 
-### 환경 설정 (처음 한 번)
+### 환경 설정
 
 1. Termux를 **F-Droid**나 **GitHub Releases**에서 설치한다. Play 스토어 버전은 업데이트가 멈춰 있어서 쓰지 않는다.
 2. Termux에서 Ubuntu와 Python을 준비한다.
@@ -91,7 +91,7 @@ pkg install -y proot-distro
 proot-distro install ubuntu
 proot-distro login ubuntu
 
-# 여기부터 Ubuntu 안에서
+# Ubuntu 안에서
 apt update && apt install -y python3 python3-venv git git-lfs
 python3 -m venv ~/venv
 source ~/venv/bin/activate
