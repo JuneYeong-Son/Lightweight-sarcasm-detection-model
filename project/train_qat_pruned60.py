@@ -20,12 +20,6 @@ from torchao.quantization.qat import (
     IntxFakeQuantizeConfig,
     FakeQuantizedLinear
 )
-
-
-# ============================
-# 1. 학습 설정
-# ============================
-
 parser = argparse.ArgumentParser()
 parser.add_argument("--smoke-test", action="store_true")
 args = parser.parse_args()
@@ -57,10 +51,6 @@ print("결과 저장 경로:", SAVE_DIR, flush=True)
 print("시험 학습 모드:", SMOKE_TEST, flush=True)
 
 
-# ============================
-# 2. 기존 모델 불러오기 (60% 프루닝 + 회복학습 모델)
-# ============================
-
 print("\n60% 프루닝 모델 로딩 중...", flush=True)
 
 tokenizer = AutoTokenizer.from_pretrained(
@@ -81,13 +71,6 @@ label_map = {
     "Non-Sarcasm": 0,
     "Sarcasm": 1
 }
-
-
-# ============================
-# 3. 프루닝 대상 모듈 / 밀도 확인 함수
-#    prune_recover.py와 동일한 정의.
-#    QAT 재학습 중에도 60% 프루닝으로 0이 된 자리를 계속 추적하기 위해 필요.
-# ============================
 
 def get_prunable_modules(model):
     modules = []
@@ -114,10 +97,6 @@ loaded_density = density(model)
 print(f"로딩된 모델 밀도(0이 아닌 비율): {loaded_density:.4f} (약 0.40이면 정상)", flush=True)
 
 
-# ============================
-# 4. 데이터셋 불러오기
-# ============================
-
 print("\nKoCoSa 데이터셋 로딩 중...", flush=True)
 
 dataset = load_dataset("YuminKim/KoCoSa")
@@ -132,11 +111,6 @@ if SMOKE_TEST:
 
 print("학습 데이터 수:", len(train_data))
 print("검증 데이터 수:", len(val_data))
-
-
-# ============================
-# 5. 데이터 전처리
-# ============================
 
 def preprocess(examples):
     result = tokenizer(
@@ -183,11 +157,6 @@ val_loader = DataLoader(
     collate_fn=collator
 )
 
-
-# ============================
-# 6. 성능 평가 함수
-# ============================
-
 def evaluate(model):
 
     model.eval()
@@ -229,15 +198,6 @@ base_accuracy, base_f1 = evaluate(model)
 print(f"FP32 Accuracy: {base_accuracy:.4f}")
 print(f"FP32 F1-score: {base_f1:.4f}")
 
-
-# ============================
-# 7. INT8 Fake Quantization 설정
-#    팀원의 베이스라인 QAT와 동일한 스킴 사용
-#    (가중치: per-channel symmetric, 활성값: per-token asymmetric)
-#    -> 나중에 convert 단계도 반드시 이 스킴 그대로 적용해야
-#       학습 때 흉내낸 양자화와 실제 변환이 일치함
-# ============================
-
 print("\nQAT 준비 중...", flush=True)
 
 activation_config = IntxFakeQuantizeConfig(
@@ -278,25 +238,12 @@ if qat_layer_count == 0:
 
 print("QAT 준비 완료!", flush=True)
 
-
-# ============================
-# 8. 프루닝 마스크(0이었던 자리) 기록  <- 베이스라인 QAT에는 없던 부분
-#    반드시 quantize_() 호출 "직후", 학습 시작 "전"에 기록해야 함.
-#    prune.remove()로 이미 마스크가 영구 반영된 모델이라 자체적인
-#    마스크 유지 장치가 없으므로, 여기서 직접 기록해서 학습 내내 재적용한다.
-# ============================
-
 zero_masks = []
 for module, param_name in get_prunable_modules(model):
     w = getattr(module, param_name)
     zero_masks.append((module, param_name, (w == 0).clone()))
 
 print(f"\n프루닝 마스크 기록 완료 (대상 모듈 {len(zero_masks)}개)", flush=True)
-
-
-# ============================
-# 9. QAT 학습 전 성능 평가
-# ============================
 
 print("\nQAT 학습 전 모델 평가 중...", flush=True)
 
@@ -305,20 +252,10 @@ before_accuracy, before_f1 = evaluate(model)
 print(f"Before QAT Accuracy: {before_accuracy:.4f}")
 print(f"Before QAT F1-score: {before_f1:.4f}")
 
-
-# ============================
-# 10. Optimizer 설정
-# ============================
-
 optimizer = torch.optim.AdamW(
     model.parameters(),
     lr=LEARNING_RATE
 )
-
-
-# ============================
-# 11. QAT 추가 학습 (+ 프루닝 마스크 유지)
-# ============================
 
 best_f1 = -1.0
 
@@ -420,11 +357,7 @@ for epoch in range(EPOCHS):
             print("최고 QAT 모델 저장 완료!", flush=True)
 
 
-# ============================
-# 14. 최종 결과 출력
-# ============================
-
-print("\n===== QAT 결과 비교 (60% 프루닝 모델 기준) =====")
+print("\nQAT 결과 비교 (60% 프루닝 모델 기준)")
 
 print(f"기존 FP32(60% 프루닝) F1-score: {base_f1:.4f}")
 print(f"QAT 학습 전 F1-score: {before_f1:.4f}")
@@ -432,10 +365,9 @@ print(f"QAT 학습 후 F1-score: {best_f1:.4f}")
 
 if SMOKE_TEST:
 
-    print("\n===== QAT 시험 학습 완료 =====")
-    print("시험 학습 모델은 저장하지 않습니다.")
+    print("\nQAT 시험 학습 완료 ")
 
 else:
 
-    print("\n===== QAT 전체 학습 완료 =====")
+    print("\nQAT 전체 학습 완료 ")
     print(f"모델 저장 위치: {SAVE_DIR}")
